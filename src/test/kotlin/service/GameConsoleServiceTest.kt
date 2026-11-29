@@ -7,6 +7,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.test.assertFalse
 
 class GameConsoleServiceTest {
 
@@ -89,6 +90,65 @@ class GameConsoleServiceTest {
                 service.link(game.gameId, console.consoleId, -1.0)
             }
             assertTrue(service.getLinks().isEmpty())
+        }
+    }
+
+    private fun addTwoLinks(): Pair<Int, Int> {
+        val game = addGame()
+        val first = addConsole()
+        val second = addConsole()
+        service.link(game.gameId, first.consoleId, 59.99)
+        service.link(game.gameId, second.consoleId, 49.99)
+        return first.consoleId to second.consoleId
+    }
+
+    @Nested
+    inner class Unlink {
+
+        @Test
+        fun `unlink removes only the matching link`() {
+            val (first, second) = addTwoLinks()
+
+            assertTrue(service.unlink(0, second))
+            assertEquals(listOf(first), service.getLinks().map { it.consoleId })
+        }
+
+        @Test
+        fun `unlinking an unknown pair returns false`() {
+            addTwoLinks()
+
+            assertFalse(service.unlink(0, 99))
+            assertEquals(2, service.getLinks().size)
+        }
+    }
+
+    @Nested
+    inner class UpdatePrice {
+
+        @Test
+        fun `update changes only the matching link`() {
+            val (_, second) = addTwoLinks()
+
+            assertTrue(service.updatePrice(0, second, 19.99))
+            assertEquals(listOf(59.99, 19.99), service.getLinks().map { it.price })
+        }
+
+        @Test
+        fun `updating an unknown pair returns false`() {
+            addTwoLinks()
+
+            assertFalse(service.updatePrice(0, 99, 19.99))
+            assertEquals(listOf(59.99, 49.99), service.getLinks().map { it.price })
+        }
+
+        @Test
+        fun `invalid price is rejected and the old price is kept`() {
+            val (_, second) = addTwoLinks()
+
+            assertFailsWith<IllegalArgumentException> {
+                service.updatePrice(0, second, -1.0)
+            }
+            assertEquals(listOf(59.99, 49.99), service.getLinks().map { it.price })
         }
     }
 }
