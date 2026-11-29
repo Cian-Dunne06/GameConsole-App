@@ -1,6 +1,8 @@
 package service
 
 import model.GameConsole
+import model.Console
+import model.Game
 
 class GameConsoleService(
     private val gameService: GameService,
@@ -34,6 +36,22 @@ class GameConsoleService(
 
         links[index] = links[index].copy(price = price)
         return true
+    }
+
+    fun getConsolesForGame(gameId: Int): List<Console> =
+        links.filter { it.gameId == gameId }
+            .mapNotNull { consoleService.findConsoleById(it.consoleId) }
+
+    fun getGamesForConsole(consoleId: Int): List<Game> =
+        links.filter { it.consoleId == consoleId }
+            .mapNotNull { gameService.findGameById(it.gameId) }
+
+    fun removeLinksForGame(gameId: Int) {
+        links.removeAll { it.gameId == gameId }
+    }
+
+    fun removeLinksForConsole(consoleId: Int) {
+        links.removeAll { it.consoleId == consoleId }
     }
 
     private fun indexOfLink(gameId: Int, consoleId: Int): Int =
