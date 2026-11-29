@@ -1,6 +1,7 @@
 package ui
 
 import service.GameService
+import service.GameConsoleService
 import utils.readNextInt
 import utils.readNextLine
 import utils.readNextOptionalInt
@@ -14,7 +15,10 @@ private data class GameDetails(
     val genre: String,
 )
 
-class GameMenu(private val gameService: GameService) {
+class GameMenu(
+    private val gameService: GameService,
+    private val gameConsoleService: GameConsoleService,
+) {
 
     fun start() {
         var option: Int
@@ -123,7 +127,12 @@ class GameMenu(private val gameService: GameService) {
         }
 
         if (readNextBoolean("Delete '${game.displayTitle}'? (y/n): ")) {
-            println(if (gameService.deleteGame(id)) "Game deleted" else "Game not found")
+            if (gameService.deleteGame(id)) {
+                gameConsoleService.removeLinksForGame(id)
+                println("Game deleted")
+            } else {
+                println("Game not found")
+            }
         } else {
             println("Delete cancelled")
         }

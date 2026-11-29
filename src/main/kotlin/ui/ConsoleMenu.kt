@@ -1,14 +1,17 @@
 package ui
 
 import service.ConsoleService
+import service.GameConsoleService
 import utils.readNextDouble
 import utils.readNextInt
 import utils.readNextLine
 import utils.readNextYesNo
 import utils.readNextBoolean
 
-class ConsoleMenu(private val consoleService: ConsoleService) {
-
+class ConsoleMenu(
+    private val consoleService: ConsoleService,
+    private val gameConsoleService: GameConsoleService,
+) {
     fun start() {
         var option: Int
         do {
@@ -116,7 +119,12 @@ class ConsoleMenu(private val consoleService: ConsoleService) {
         }
 
         if (readNextBoolean("Delete '${console.name}'? (y/n): ")) {
-            println(if (consoleService.deleteConsole(id)) "Console deleted" else "Console not found")
+            if (consoleService.deleteConsole(id)) {
+                gameConsoleService.removeLinksForConsole(id)
+                println("Console deleted")
+            } else {
+                println("Console not found")
+            }
         } else {
             println("Delete cancelled")
         }

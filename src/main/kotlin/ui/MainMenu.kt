@@ -1,13 +1,18 @@
 package ui
 
 import service.ConsoleService
+import service.GameConsoleService
 import service.GameService
 import utils.readNextInt
 
-class MainMenu(gameService: GameService, consoleService: ConsoleService) {
+class MainMenu(
+    gameService: GameService,
+    consoleService: ConsoleService,
+    gameConsoleService: GameConsoleService,
+) {
 
-    private val gameMenu = GameMenu(gameService)
-    private val consoleMenu = ConsoleMenu(consoleService)
+    private val gameMenu = GameMenu(gameService, gameConsoleService)
+    private val consoleMenu = ConsoleMenu(consoleService, gameConsoleService)
 
     fun start() {
         var option: Int
