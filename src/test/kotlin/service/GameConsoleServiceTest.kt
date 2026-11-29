@@ -151,4 +151,64 @@ class GameConsoleServiceTest {
             assertEquals(listOf(59.99, 49.99), service.getLinks().map { it.price })
         }
     }
+
+    private fun addSharedLinks() {
+        addGame()     // game 0
+        addGame()     // game 1
+        addConsole()  // console 0
+        addConsole()  // console 1
+        service.link(0, 0, 59.99)
+        service.link(0, 1, 49.99)
+        service.link(1, 1, 39.99)
+    }
+
+    @Nested
+    inner class Queries {
+
+        @Test
+        fun `returns only the consoles linked to the game`() {
+            addSharedLinks()
+
+            assertEquals(listOf(0, 1), service.getConsolesForGame(0).map { it.consoleId })
+            assertEquals(listOf(1), service.getConsolesForGame(1).map { it.consoleId })
+        }
+
+        @Test
+        fun `returns only the games linked to the console`() {
+            addSharedLinks()
+
+            assertEquals(listOf(0), service.getGamesForConsole(0).map { it.gameId })
+            assertEquals(listOf(0, 1), service.getGamesForConsole(1).map { it.gameId })
+        }
+
+        @Test
+        fun `unknown ids give empty lists`() {
+            addSharedLinks()
+
+            assertTrue(service.getConsolesForGame(99).isEmpty())
+            assertTrue(service.getGamesForConsole(99).isEmpty())
+        }
+    }
+
+    @Nested
+    inner class RemoveLinks {
+
+        @Test
+        fun `removing a game's links keeps the others`() {
+            addSharedLinks()
+
+            service.removeLinksForGame(0)
+
+            assertEquals(listOf(1), service.getLinks().map { it.gameId })
+        }
+
+        @Test
+        fun `removing a console's links keeps the others`() {
+            addSharedLinks()
+
+            service.removeLinksForConsole(1)
+
+            assertEquals(listOf(0), service.getLinks().map { it.consoleId })
+        }
+    }
 }
