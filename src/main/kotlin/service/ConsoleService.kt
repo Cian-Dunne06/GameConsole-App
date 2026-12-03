@@ -34,6 +34,14 @@ class ConsoleService {
         return consoles.filter { it.cost in minCost..maxCost }
     }
 
+    fun averageCost(): Double? =
+        if (consoles.isEmpty()) null else consoles.map { it.cost }.average()
+
+    fun consolesPerCompany(): List<Pair<String, Int>> =
+        consoles.groupBy { it.company.lowercase() }
+            .map { (_, group) -> group.first().company to group.size }
+            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first.lowercase() })
+
     fun updateConsole(
         id: Int,
         name: String,
