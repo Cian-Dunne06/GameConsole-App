@@ -35,6 +35,14 @@ class GameService {
     fun filterGamesByYear(year: Int): List<Game> =
         games.filter { it.releaseYear == year }
 
+    fun averageRating(): Double? =
+        if (games.isEmpty()) null else games.map { it.rating }.average()
+
+    fun topRatedGames(): List<Game> {
+        val highest = games.maxOfOrNull { it.rating } ?: return emptyList()
+        return games.filter { it.rating == highest }
+    }
+
     fun updateGame(id: Int, title: String, version: Int?, rating: Int, releaseYear: Int, genre: String): Boolean {
         val index = games.indexOfFirst { it.gameId == id }
         if (index == -1) return false
