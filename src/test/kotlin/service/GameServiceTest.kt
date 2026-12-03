@@ -326,6 +326,63 @@ class GameServiceTest {
     }
 
     @Nested
+    inner class AverageRating {
+
+        @Test
+        fun `average rating of several games`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+
+            assertEquals(82.5, service.averageRating())
+        }
+
+        @Test
+        fun `average rating of one game is its rating`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+
+            assertEquals(90.0, service.averageRating())
+        }
+
+        @Test
+        fun `average rating is null when there are no games`() {
+            assertNull(service.averageRating())
+        }
+    }
+
+    @Nested
+    inner class TopRatedGames {
+
+        @Test
+        fun `top rated returns the game with the highest rating`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+
+            assertEquals(listOf("Zelda"), service.topRatedGames().map { it.title })
+        }
+
+        @Test
+        fun `top rated returns every game in a tie`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+            service.addGame("Mario", null, 90, 2020, "Platformer")
+
+            assertEquals(listOf("Zelda", "Mario"), service.topRatedGames().map { it.title })
+        }
+
+        @Test
+        fun `top rated works when the highest rating is zero`() {
+            service.addGame("Bad", null, 0, 2020, "Action")
+
+            assertEquals(listOf("Bad"), service.topRatedGames().map { it.title })
+        }
+
+        @Test
+        fun `top rated is empty when there are no games`() {
+            assertTrue(service.topRatedGames().isEmpty())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @TempDir
