@@ -14,6 +14,7 @@ class MainMenu(
     private val gameMenu = GameMenu(gameService, gameConsoleService)
     private val consoleMenu = ConsoleMenu(consoleService, gameConsoleService)
     private val linkMenu = LinkMenu(gameService, consoleService, gameConsoleService)
+    private val reportMenu = ReportMenu(gameService, consoleService, gameConsoleService)
 
     fun start() {
         var option: Int
@@ -23,6 +24,7 @@ class MainMenu(
                 1 -> gameMenu.start()
                 2 -> consoleMenu.start()
                 3 -> linkMenu.start()
+                4 -> reportMenu.start()
                 0 -> println("Exiting App")
                 else -> println("Invalid option")
             }
@@ -38,6 +40,7 @@ class MainMenu(
             ||  1) Games                  |
             ||  2) Consoles               |
             ||  3) Links                  |
+            ||  4) Reports                |
             |------------------------------
             ||  0) Exit                   |
             |------------------------------
