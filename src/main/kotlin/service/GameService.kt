@@ -1,6 +1,7 @@
 package service
 
 import model.Game
+import persistence.Serializer
 
 class GameService {
 
@@ -26,4 +27,15 @@ class GameService {
     }
 
     fun deleteGame(id: Int): Boolean = games.removeIf { it.gameId == id }
+
+    fun load(serializer: Serializer) {
+        val loaded = serializer.read(Array<Game>::class.java)
+        games.clear()
+        games.addAll(loaded)
+        nextId = (games.maxOfOrNull { it.gameId } ?: -1) + 1
+    }
+
+    fun store(serializer: Serializer) {
+        serializer.write(games)
+    }
 }
