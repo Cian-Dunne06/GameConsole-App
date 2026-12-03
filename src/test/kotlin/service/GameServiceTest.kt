@@ -383,6 +383,43 @@ class GameServiceTest {
     }
 
     @Nested
+    inner class GamesPerGenre {
+
+        @Test
+        fun `genres are counted and the most common comes first`() {
+            service.addGame("Doom", null, 60, 1993, "Shooter")
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+            service.addGame("NBA", 24, 75, 2022, "Sports")
+
+            assertEquals(
+                listOf("Sports" to 2, "Adventure" to 1, "Shooter" to 1),
+                service.gamesPerGenre(),
+            )
+        }
+
+        @Test
+        fun `genres that differ only by case are counted together`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("Mario", null, 85, 2020, "adventure")
+
+            assertEquals(listOf("Adventure" to 2), service.gamesPerGenre())
+        }
+
+        @Test
+        fun `one game gives one genre with a count of one`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+
+            assertEquals(listOf("Adventure" to 1), service.gamesPerGenre())
+        }
+
+        @Test
+        fun `no games gives an empty list`() {
+            assertTrue(service.gamesPerGenre().isEmpty())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @TempDir
