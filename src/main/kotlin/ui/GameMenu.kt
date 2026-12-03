@@ -29,6 +29,7 @@ class GameMenu(
                 2 -> listGames()
                 3 -> updateGame()
                 4 -> deleteGame()
+                5 -> searchGames()
                 0 -> println("Returning to main menu")
                 else -> println("Invalid option")
             }
@@ -45,6 +46,7 @@ class GameMenu(
             ||  2) List games             |
             ||  3) Update a game          |
             ||  4) Delete a game          |
+            ||  5) Search games           |
             |------------------------------
             ||  0) Back                   |
             |------------------------------
@@ -60,6 +62,27 @@ class GameMenu(
         } else {
             games.forEach { println(it) }
             println("There are ${games.size} games")
+        }
+    }
+
+    private fun searchGames() {
+        if (gameService.getGames().isEmpty()) {
+            println("No games stored")
+            return
+        }
+
+        val text = readNextLine("Search by title: ").trim()
+        if (text.isEmpty()) {
+            println("Nothing entered")
+            return
+        }
+
+        val results = gameService.searchGames(text)
+        if (results.isEmpty()) {
+            println("No games match '$text'")
+        } else {
+            results.forEach { println(it) }
+            println("${results.size} game(s) found")
         }
     }
 
