@@ -179,6 +179,71 @@ class GameServiceTest {
     }
 
     @Nested
+    inner class SearchGames {
+
+        private fun addSampleGames() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+            service.addGame("FIFA", 24, 78, 2023, "Sports")
+        }
+
+        @Test
+        fun `search finds games whose title contains the text`() {
+            addSampleGames()
+
+            assertEquals(listOf("Zelda"), service.searchGames("zel").map { it.title })
+        }
+
+        @Test
+        fun `search ignores case`() {
+            addSampleGames()
+
+            assertEquals(listOf("Zelda"), service.searchGames("ZELDA").map { it.title })
+        }
+
+        @Test
+        fun `search matches the version number in the display title`() {
+            addSampleGames()
+
+            assertEquals(listOf(23), service.searchGames("FIFA 23").map { it.version })
+        }
+
+        @Test
+        fun `search returns every match`() {
+            addSampleGames()
+
+            assertEquals(2, service.searchGames("fifa").size)
+        }
+
+        @Test
+        fun `search ignores spaces around the text`() {
+            addSampleGames()
+
+            assertEquals(listOf("Zelda"), service.searchGames("  zelda ").map { it.title })
+        }
+
+        @Test
+        fun `search with no match returns an empty list`() {
+            addSampleGames()
+
+            assertTrue(service.searchGames("Mario").isEmpty())
+        }
+
+        @Test
+        fun `blank search returns an empty list`() {
+            addSampleGames()
+
+            assertTrue(service.searchGames("").isEmpty())
+            assertTrue(service.searchGames("   ").isEmpty())
+        }
+
+        @Test
+        fun `search on an empty service returns an empty list`() {
+            assertTrue(service.searchGames("zelda").isEmpty())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @TempDir
