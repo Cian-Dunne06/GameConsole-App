@@ -30,6 +30,7 @@ class GameMenu(
                 3 -> updateGame()
                 4 -> deleteGame()
                 5 -> searchGames()
+                6 -> filterGames()
                 0 -> println("Returning to main menu")
                 else -> println("Invalid option")
             }
@@ -47,6 +48,7 @@ class GameMenu(
             ||  3) Update a game          |
             ||  4) Delete a game          |
             ||  5) Search games           |
+            ||  6) Filter games           |
             |------------------------------
             ||  0) Back                   |
             |------------------------------
@@ -80,6 +82,32 @@ class GameMenu(
         val results = gameService.searchGames(text)
         if (results.isEmpty()) {
             println("No games match '$text'")
+        } else {
+            results.forEach { println(it) }
+            println("${results.size} game(s) found")
+        }
+    }
+
+    private fun filterGames() {
+        if (gameService.getGames().isEmpty()) {
+            println("No games stored")
+            return
+        }
+
+        println("Filter by: 1) Genre  2) Minimum rating  3) Release year  0) Cancel")
+        val results = when (readNextInt("==>> ")) {
+            1 -> gameService.filterGamesByGenre(readNextLine("Genre: "))
+            2 -> gameService.filterGamesByMinRating(readNextInt("Minimum rating (0-100): "))
+            3 -> gameService.filterGamesByYear(readNextInt("Release year: "))
+            0 -> return
+            else -> {
+                println("Invalid option")
+                return
+            }
+        }
+
+        if (results.isEmpty()) {
+            println("No games match that filter")
         } else {
             results.forEach { println(it) }
             println("${results.size} game(s) found")

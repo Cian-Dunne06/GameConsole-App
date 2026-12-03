@@ -22,6 +22,7 @@ class ConsoleMenu(
                 3 -> updateConsole()
                 4 -> deleteConsole()
                 5 -> searchConsoles()
+                6 -> filterConsoles()
                 0 -> println("Returning to main menu")
                 else -> println("Invalid option")
             }
@@ -39,6 +40,7 @@ class ConsoleMenu(
             ||  3) Update a console       |
             ||  4) Delete a console       |
             ||  5) Search consoles        |
+            ||  6) Filter consoles        |
             |------------------------------
             ||  0) Back                   |
             |------------------------------
@@ -97,6 +99,38 @@ class ConsoleMenu(
         } else {
             results.forEach { println(it) }
             println("${results.size} console(s) found")
+        }
+    }
+
+    private fun filterConsoles() {
+        if (consoleService.getConsoles().isEmpty()) {
+            println("No consoles stored")
+            return
+        }
+
+        println("Filter by: 1) Supported status  2) Cost range  0) Cancel")
+        try {
+            val results = when (readNextInt("==>> ")) {
+                1 -> consoleService.filterConsolesBySupported(readNextYesNo("Supported consoles? (y/n): "))
+                2 -> consoleService.filterConsolesByCost(
+                    readNextDouble("Minimum cost: "),
+                    readNextDouble("Maximum cost: "),
+                )
+                0 -> return
+                else -> {
+                    println("Invalid option")
+                    return
+                }
+            }
+
+            if (results.isEmpty()) {
+                println("No consoles match that filter")
+            } else {
+                results.forEach { println(it) }
+                println("${results.size} console(s) found")
+            }
+        } catch (e: IllegalArgumentException) {
+            println("Filter not applied: ${e.message}")
         }
     }
 

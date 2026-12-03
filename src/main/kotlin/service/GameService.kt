@@ -26,6 +26,15 @@ class GameService {
         return games.filter { it.displayTitle.contains(query, ignoreCase = true) }
     }
 
+    fun filterGamesByGenre(genre: String): List<Game> =
+        games.filter { it.genre.equals(genre.trim(), ignoreCase = true) }
+
+    fun filterGamesByMinRating(minRating: Int): List<Game> =
+        games.filter { it.rating >= minRating }
+
+    fun filterGamesByYear(year: Int): List<Game> =
+        games.filter { it.releaseYear == year }
+
     fun updateGame(id: Int, title: String, version: Int?, rating: Int, releaseYear: Int, genre: String): Boolean {
         val index = games.indexOfFirst { it.gameId == id }
         if (index == -1) return false
