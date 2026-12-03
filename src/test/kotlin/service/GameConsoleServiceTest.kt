@@ -282,6 +282,69 @@ class GameConsoleServiceTest {
     }
 
     @Nested
+    inner class GamesOnNoConsole {
+
+        @Test
+        fun `lists only unlinked games`() {
+            addSharedLinks()
+            addGame()
+
+            assertEquals(listOf(2), service.gamesOnNoConsole().map { it.gameId })
+        }
+
+        @Test
+        fun `is empty when every game is linked`() {
+            addSharedLinks()
+
+            assertTrue(service.gamesOnNoConsole().isEmpty())
+        }
+
+        @Test
+        fun `includes a game after its links are removed`() {
+            addSharedLinks()
+            service.removeLinksForGame(1)
+
+            assertEquals(listOf(1), service.gamesOnNoConsole().map { it.gameId })
+        }
+
+        @Test
+        fun `is empty when there are no games`() {
+            assertTrue(service.gamesOnNoConsole().isEmpty())
+        }
+    }
+
+    @Nested
+    inner class MostExpensiveLink {
+
+        @Test
+        fun `is the link with the highest price`() {
+            addSharedLinks()
+
+            val link = service.mostExpensiveLink()
+
+            assertEquals(0, link?.gameId)
+            assertEquals(0, link?.consoleId)
+            assertEquals(59.99, link?.price)
+        }
+
+        @Test
+        fun `follows a price update`() {
+            addSharedLinks()
+            service.updatePrice(1, 1, 99.0)
+
+            assertEquals(1, service.mostExpensiveLink()?.gameId)
+        }
+
+        @Test
+        fun `is null when there are no links`() {
+            addGame()
+            addConsole()
+
+            assertNull(service.mostExpensiveLink())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @TempDir
