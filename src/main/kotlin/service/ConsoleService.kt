@@ -20,6 +20,12 @@ class ConsoleService {
 
     fun findConsoleById(id: Int): Console? = consoles.find { it.consoleId == id }
 
+    fun searchConsoles(text: String): List<Console> {
+        val query = text.trim()
+        if (query.isEmpty()) return emptyList()
+        return consoles.filter { it.company.contains(query, ignoreCase = true) }
+    }
+
     fun updateConsole(
         id: Int,
         name: String,

@@ -169,6 +169,71 @@ class ConsoleServiceTest {
     }
 
     @Nested
+    inner class SearchConsoles {
+
+        private fun addSampleConsoles() {
+            addConsole(name = "Switch", company = "Nintendo")
+            addConsole(name = "Wii", company = "Nintendo")
+            addConsole(name = "PlayStation 5", company = "Sony")
+        }
+
+        @Test
+        fun `search finds consoles whose company contains the text`() {
+            addSampleConsoles()
+
+            assertEquals(listOf("PlayStation 5"), service.searchConsoles("son").map { it.name })
+        }
+
+        @Test
+        fun `search ignores case`() {
+            addSampleConsoles()
+
+            assertEquals(listOf("PlayStation 5"), service.searchConsoles("SONY").map { it.name })
+        }
+
+        @Test
+        fun `search returns every match`() {
+            addSampleConsoles()
+
+            assertEquals(listOf("Switch", "Wii"), service.searchConsoles("nintendo").map { it.name })
+        }
+
+        @Test
+        fun `search matches the company and not the name`() {
+            addSampleConsoles()
+
+            assertTrue(service.searchConsoles("switch").isEmpty())
+        }
+
+        @Test
+        fun `search ignores spaces around the text`() {
+            addSampleConsoles()
+
+            assertEquals(listOf("PlayStation 5"), service.searchConsoles("  sony ").map { it.name })
+        }
+
+        @Test
+        fun `search with no match returns an empty list`() {
+            addSampleConsoles()
+
+            assertTrue(service.searchConsoles("Microsoft").isEmpty())
+        }
+
+        @Test
+        fun `blank search returns an empty list`() {
+            addSampleConsoles()
+
+            assertTrue(service.searchConsoles("").isEmpty())
+            assertTrue(service.searchConsoles("   ").isEmpty())
+        }
+
+        @Test
+        fun `search on an empty service returns an empty list`() {
+            assertTrue(service.searchConsoles("sony").isEmpty())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @TempDir
