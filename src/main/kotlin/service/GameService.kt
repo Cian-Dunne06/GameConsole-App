@@ -20,6 +20,12 @@ class GameService {
 
     fun findGameById(id: Int): Game? = games.find { it.gameId == id }
 
+    fun searchGames(text: String): List<Game> {
+        val query = text.trim()
+        if (query.isEmpty()) return emptyList()
+        return games.filter { it.displayTitle.contains(query, ignoreCase = true) }
+    }
+
     fun updateGame(id: Int, title: String, version: Int?, rating: Int, releaseYear: Int, genre: String): Boolean {
         val index = games.indexOfFirst { it.gameId == id }
         if (index == -1) return false
