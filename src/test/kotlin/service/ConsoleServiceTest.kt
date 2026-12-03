@@ -234,6 +234,77 @@ class ConsoleServiceTest {
     }
 
     @Nested
+    inner class FilterConsoles {
+
+        private fun addSampleConsoles() {
+            addConsole(name = "Wii", cost = 100.0, isSupported = false)
+            addConsole(name = "Switch", cost = 300.0, isSupported = true)
+            addConsole(name = "PlayStation 5", cost = 500.0, isSupported = true)
+        }
+
+        @Test
+        fun `supported filter finds supported consoles`() {
+            addSampleConsoles()
+
+            assertEquals(listOf("Switch", "PlayStation 5"), service.filterConsolesBySupported(true).map { it.name })
+        }
+
+        @Test
+        fun `supported filter finds unsupported consoles`() {
+            addSampleConsoles()
+
+            assertEquals(listOf("Wii"), service.filterConsolesBySupported(false).map { it.name })
+        }
+
+        @Test
+        fun `supported filter with no match returns an empty list`() {
+            addConsole(isSupported = true)
+
+            assertTrue(service.filterConsolesBySupported(false).isEmpty())
+        }
+
+        @Test
+        fun `cost filter includes both boundaries`() {
+            addSampleConsoles()
+
+            assertEquals(listOf("Switch"), service.filterConsolesByCost(300.0, 300.0).map { it.name })
+            assertEquals(listOf("Wii", "Switch"), service.filterConsolesByCost(100.0, 300.0).map { it.name })
+        }
+
+        @Test
+        fun `cost filter excludes consoles outside the range`() {
+            addSampleConsoles()
+
+            assertEquals(listOf("Switch"), service.filterConsolesByCost(101.0, 499.0).map { it.name })
+        }
+
+        @Test
+        fun `cost filter with no match returns an empty list`() {
+            addSampleConsoles()
+
+            assertTrue(service.filterConsolesByCost(600.0, 700.0).isEmpty())
+        }
+
+        @Test
+        fun `cost filter rejects a minimum above the maximum`() {
+            addSampleConsoles()
+
+            assertFailsWith<IllegalArgumentException> { service.filterConsolesByCost(500.0, 100.0) }
+        }
+
+        @Test
+        fun `cost filter rejects NaN`() {
+            assertFailsWith<IllegalArgumentException> { service.filterConsolesByCost(Double.NaN, 100.0) }
+        }
+
+        @Test
+        fun `filters on an empty service return empty lists`() {
+            assertTrue(service.filterConsolesBySupported(true).isEmpty())
+            assertTrue(service.filterConsolesByCost(0.0, 1000.0).isEmpty())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @TempDir
