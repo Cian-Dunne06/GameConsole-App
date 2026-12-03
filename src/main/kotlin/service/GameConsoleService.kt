@@ -3,6 +3,8 @@ package service
 import model.GameConsole
 import model.Console
 import model.Game
+import persistence.Serializer
+import persistence.readInto
 
 class GameConsoleService(
     private val gameService: GameService,
@@ -56,4 +58,11 @@ class GameConsoleService(
 
     private fun indexOfLink(gameId: Int, consoleId: Int): Int =
         links.indexOfFirst { it.gameId == gameId && it.consoleId == consoleId }
+
+    fun load(serializer: Serializer) {
+        serializer.readInto(links, Array<GameConsole>::class.java)
+    }
+    fun store(serializer: Serializer) {
+        serializer.write(links)
+    }
 }

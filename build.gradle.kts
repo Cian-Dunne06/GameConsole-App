@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "ie.setu"
-version = "2.0"
+version = "3.0"
 
 repositories {
     mavenCentral()
@@ -11,6 +11,9 @@ repositories {
 
 dependencies {
     testImplementation(kotlin("test"))
+    implementation("tools.jackson.core:jackson-databind:3.1.4")
+    implementation("tools.jackson.module:jackson-module-kotlin:3.1.4")
+    implementation("tools.jackson.dataformat:jackson-dataformat-xml:3.1.4")
 }
 
 kotlin {

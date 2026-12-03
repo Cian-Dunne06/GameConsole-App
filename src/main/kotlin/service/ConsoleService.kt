@@ -1,6 +1,8 @@
 package service
 
 import model.Console
+import persistence.Serializer
+import persistence.readInto
 
 class ConsoleService {
 
@@ -33,4 +35,13 @@ class ConsoleService {
     }
 
     fun deleteConsole(id: Int): Boolean = consoles.removeIf { it.consoleId == id }
+
+    fun load(serializer: Serializer) {
+        serializer.readInto(consoles, Array<Console>::class.java)
+        nextId = (consoles.maxOfOrNull { it.consoleId } ?: -1) + 1
+    }
+
+    fun store(serializer: Serializer) {
+        serializer.write(consoles)
+    }
 }

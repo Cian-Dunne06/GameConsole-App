@@ -8,6 +8,9 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.assertFalse
+import org.junit.jupiter.api.io.TempDir
+import persistence.JSONSerializer
+import java.io.File
 
 class GameConsoleServiceTest {
 
@@ -209,6 +212,51 @@ class GameConsoleServiceTest {
             service.removeLinksForConsole(1)
 
             assertEquals(listOf(0), service.getLinks().map { it.consoleId })
+        }
+    }
+
+    @Nested
+    inner class Persistence {
+
+        @TempDir
+        lateinit var dir: File
+
+        private fun serializer() = JSONSerializer(File(dir, "links.json"))
+
+        @Test
+        fun `stored links load into a new service`() {
+            addGame()
+            addConsole()
+            service.link(0, 0, 59.99)
+            service.store(serializer())
+
+            val reloaded = GameConsoleService(gameService, consoleService)
+            reloaded.load(serializer())
+
+            assertEquals(service.getLinks(), reloaded.getLinks())
+        }
+
+        @Test
+        fun `load replaces existing links`() {
+            addSharedLinks()
+            service.store(serializer())
+
+            val other = GameConsoleService(gameService, consoleService)
+            other.link(1, 0, 10.0)
+            other.load(serializer())
+
+            assertEquals(service.getLinks(), other.getLinks())
+        }
+
+        @Test
+        fun `invalid data is rejected and existing links are kept`() {
+            addGame()
+            addConsole()
+            service.link(0, 0, 59.99)
+            File(dir, "links.json").writeText("""[{"gameId":0,"consoleId":0,"price":-1.0}]""")
+
+            assertFailsWith<Exception> { service.load(serializer()) }
+            assertEquals(1, service.getLinks().size)
         }
     }
 }
