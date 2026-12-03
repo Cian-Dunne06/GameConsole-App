@@ -21,6 +21,7 @@ class ConsoleMenu(
                 2 -> listConsoles()
                 3 -> updateConsole()
                 4 -> deleteConsole()
+                5 -> searchConsoles()
                 0 -> println("Returning to main menu")
                 else -> println("Invalid option")
             }
@@ -37,6 +38,7 @@ class ConsoleMenu(
             ||  2) List consoles          |
             ||  3) Update a console       |
             ||  4) Delete a console       |
+            ||  5) Search consoles        |
             |------------------------------
             ||  0) Back                   |
             |------------------------------
@@ -74,6 +76,27 @@ class ConsoleMenu(
         } else {
             consoles.forEach { println(it) }
             println("There are ${consoles.size} consoles")
+        }
+    }
+
+    private fun searchConsoles() {
+        if (consoleService.getConsoles().isEmpty()) {
+            println("No consoles stored")
+            return
+        }
+
+        val text = readNextLine("Search by company: ").trim()
+        if (text.isEmpty()) {
+            println("Nothing entered")
+            return
+        }
+
+        val results = consoleService.searchConsoles(text)
+        if (results.isEmpty()) {
+            println("No consoles from a company matching '$text'")
+        } else {
+            results.forEach { println(it) }
+            println("${results.size} console(s) found")
         }
     }
 
