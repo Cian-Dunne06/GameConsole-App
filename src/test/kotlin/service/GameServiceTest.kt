@@ -8,6 +8,11 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import org.junit.jupiter.api.io.TempDir
+import persistence.JSONSerializer
+import java.io.File
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class GameServiceTest {
 
@@ -170,6 +175,73 @@ class GameServiceTest {
             service.deleteGame(zelda.gameId)
             assertEquals(2, addGame(title = "Halo").gameId)
             assertEquals(3, addGame(title = "Doom").gameId)
+        }
+    }
+
+    @Nested
+    inner class Persistence {
+
+        @TempDir
+        lateinit var dir: File
+
+        private fun serializer() = JSONSerializer(File(dir, "games.json"))
+
+        @Test
+        fun `stored games load into a new service`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+            service.store(serializer())
+
+            val reloaded = GameService()
+            reloaded.load(serializer())
+
+            assertEquals(service.getGames(), reloaded.getGames())
+        }
+
+        @Test
+        fun `new ids continue after the highest loaded id`() {
+            repeat(3) { service.addGame("Game $it", null, 50, 2020, "Action") }
+            service.deleteGame(1)
+            service.store(serializer())
+
+            val reloaded = GameService()
+            reloaded.load(serializer())
+
+            assertEquals(3, reloaded.addGame("New", null, 50, 2020, "Action").gameId)
+        }
+
+        @Test
+        fun `load replaces existing games`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.store(serializer())
+
+            val other = GameService()
+            other.addGame("FIFA", 23, 75, 2022, "Sports")
+            other.load(serializer())
+
+            assertEquals(listOf("Zelda"), other.getGames().map { it.title })
+        }
+
+        @Test
+        fun `loading an empty list starts ids at zero`() {
+            service.store(serializer())
+
+            val reloaded = GameService()
+            reloaded.load(serializer())
+
+            assertTrue(reloaded.getGames().isEmpty())
+            assertEquals(0, reloaded.addGame("Zelda", null, 90, 2017, "Adventure").gameId)
+        }
+
+        @Test
+        fun `invalid data is rejected and existing games are kept`() {
+            File(dir, "games.json").writeText(
+                """[{"gameId":0,"title":"Zelda","version":null,"rating":500,"releaseYear":2017,"genre":"Adventure"}]""",
+            )
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+
+            assertFailsWith<Exception> { service.load(serializer()) }
+            assertEquals(listOf("FIFA"), service.getGames().map { it.title })
         }
     }
 }

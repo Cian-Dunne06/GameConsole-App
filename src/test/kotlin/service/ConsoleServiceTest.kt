@@ -8,6 +8,9 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.io.TempDir
+import persistence.JSONSerializer
+import java.io.File
 
 class ConsoleServiceTest {
 
@@ -162,6 +165,77 @@ class ConsoleServiceTest {
             service.deleteConsole(ps5.consoleId)
             assertEquals(2, addConsole(name = "Switch").consoleId)
             assertEquals(3, addConsole(name = "Steam Deck").consoleId)
+        }
+    }
+
+    @Nested
+    inner class Persistence {
+
+        @TempDir
+        lateinit var dir: File
+
+        private fun file() = File(dir, "consoles.json")
+
+        private fun serializer() = JSONSerializer(file())
+
+        @Test
+        fun `stored consoles load into a new service`() {
+            addConsole()
+            addConsole(name = "Wii", company = "Nintendo", releaseYear = 2006, cost = 249.5, isSupported = false)
+            service.store(serializer())
+
+            val reloaded = ConsoleService()
+            reloaded.load(serializer())
+
+            assertEquals(service.getConsoles(), reloaded.getConsoles())
+        }
+
+        @Test
+        fun `new ids continue after the highest loaded id`() {
+            repeat(3) { addConsole(name = "Console $it") }
+            service.deleteConsole(1)
+            service.store(serializer())
+
+            val reloaded = ConsoleService()
+            reloaded.load(serializer())
+
+            assertEquals(3, reloaded.addConsole("New", "Company", 2000, 100.0, true).consoleId)
+        }
+
+        @Test
+        fun `load replaces existing consoles`() {
+            addConsole()
+            service.store(serializer())
+
+            val other = ConsoleService()
+            other.addConsole("Wii", "Nintendo", 2006, 249.5, false)
+            other.load(serializer())
+
+            assertEquals(listOf("PlayStation 5"), other.getConsoles().map { it.name })
+        }
+
+        @Test
+        fun `loading an empty list starts ids at zero`() {
+            service.store(serializer())
+
+            val reloaded = ConsoleService()
+            reloaded.load(serializer())
+
+            assertTrue(reloaded.getConsoles().isEmpty())
+            assertEquals(0, reloaded.addConsole("Switch", "Nintendo", 2017, 299.99, true).consoleId)
+        }
+
+        @Test
+        fun `invalid data is rejected and existing consoles are kept`() {
+            addConsole()
+            service.store(serializer())
+            file().writeText(file().readText().replace("499.99", "-5.0"))
+
+            val other = ConsoleService()
+            other.addConsole("Wii", "Nintendo", 2006, 249.5, false)
+
+            assertFailsWith<Exception> { other.load(serializer()) }
+            assertEquals(listOf("Wii"), other.getConsoles().map { it.name })
         }
     }
 }
