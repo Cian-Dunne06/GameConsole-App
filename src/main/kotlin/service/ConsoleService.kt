@@ -26,6 +26,14 @@ class ConsoleService {
         return consoles.filter { it.company.contains(query, ignoreCase = true) }
     }
 
+    fun filterConsolesBySupported(isSupported: Boolean): List<Console> =
+        consoles.filter { it.isSupported == isSupported }
+
+    fun filterConsolesByCost(minCost: Double, maxCost: Double): List<Console> {
+        require(minCost <= maxCost) { "Minimum cost must not be more than maximum cost" }
+        return consoles.filter { it.cost in minCost..maxCost }
+    }
+
     fun updateConsole(
         id: Int,
         name: String,
