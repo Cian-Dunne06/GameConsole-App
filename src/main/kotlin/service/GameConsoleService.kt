@@ -60,9 +60,8 @@ class GameConsoleService(
         links.indexOfFirst { it.gameId == gameId && it.consoleId == consoleId }
 
     fun load(serializer: Serializer) {
-        serializer.readInto(links)
+        serializer.readInto(links, Array<GameConsole>::class.java)
     }
-
     fun store(serializer: Serializer) {
         serializer.write(links)
     }

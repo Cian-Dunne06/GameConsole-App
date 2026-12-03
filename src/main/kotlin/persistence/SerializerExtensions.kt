@@ -1,7 +1,7 @@
 package persistence
 
-inline fun <reified T> Serializer.readInto(target: MutableList<T>) {
-    val loaded = read(Array<T>::class.java)
+fun <T> Serializer.readInto(target: MutableList<T>, type: Class<Array<T>>) {
+    val loaded = read(type)
     target.clear()
     target.addAll(loaded)
 }

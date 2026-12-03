@@ -30,9 +30,10 @@ class GameService {
     fun deleteGame(id: Int): Boolean = games.removeIf { it.gameId == id }
 
     fun load(serializer: Serializer) {
-        serializer.readInto(games)
+        serializer.readInto(games, Array<Game>::class.java)
         nextId = (games.maxOfOrNull { it.gameId } ?: -1) + 1
     }
+
 
     fun store(serializer: Serializer) {
         serializer.write(games)

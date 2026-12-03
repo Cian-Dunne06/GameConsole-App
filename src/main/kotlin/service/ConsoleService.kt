@@ -37,7 +37,7 @@ class ConsoleService {
     fun deleteConsole(id: Int): Boolean = consoles.removeIf { it.consoleId == id }
 
     fun load(serializer: Serializer) {
-        serializer.readInto(consoles)
+        serializer.readInto(consoles, Array<Console>::class.java)
         nextId = (consoles.maxOfOrNull { it.consoleId } ?: -1) + 1
     }
 
