@@ -43,6 +43,11 @@ class GameService {
         return games.filter { it.rating == highest }
     }
 
+    fun gamesPerGenre(): List<Pair<String, Int>> =
+        games.groupBy { it.genre.lowercase() }
+            .map { (_, group) -> group.first().genre to group.size }
+            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first.lowercase() })
+
     fun updateGame(id: Int, title: String, version: Int?, rating: Int, releaseYear: Int, genre: String): Boolean {
         val index = games.indexOfFirst { it.gameId == id }
         if (index == -1) return false
