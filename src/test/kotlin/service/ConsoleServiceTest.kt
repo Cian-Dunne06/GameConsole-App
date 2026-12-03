@@ -305,6 +305,67 @@ class ConsoleServiceTest {
     }
 
     @Nested
+    inner class AverageCost {
+
+        @Test
+        fun `average cost of several consoles`() {
+            addConsole(name = "Wii", cost = 100.0)
+            addConsole(name = "Switch", cost = 300.0)
+
+            assertEquals(200.0, service.averageCost())
+        }
+
+        @Test
+        fun `average cost of one console is its cost`() {
+            addConsole(cost = 499.99)
+
+            assertEquals(499.99, service.averageCost())
+        }
+
+        @Test
+        fun `average cost is null when there are no consoles`() {
+            assertNull(service.averageCost())
+        }
+    }
+
+    @Nested
+    inner class ConsolesPerCompany {
+
+        @Test
+        fun `companies are counted and the most common comes first`() {
+            addConsole(name = "Xbox", company = "Microsoft")
+            addConsole(name = "PlayStation 5", company = "Sony")
+            addConsole(name = "Switch", company = "Nintendo")
+            addConsole(name = "Wii", company = "Nintendo")
+
+            assertEquals(
+                listOf("Nintendo" to 2, "Microsoft" to 1, "Sony" to 1),
+                service.consolesPerCompany(),
+            )
+        }
+
+        @Test
+        fun `companies that differ only by case are counted together`() {
+            addConsole(name = "Switch", company = "Nintendo")
+            addConsole(name = "Wii", company = "nintendo")
+
+            assertEquals(listOf("Nintendo" to 2), service.consolesPerCompany())
+        }
+
+        @Test
+        fun `one console gives one company with a count of one`() {
+            addConsole(company = "Sony")
+
+            assertEquals(listOf("Sony" to 1), service.consolesPerCompany())
+        }
+
+        @Test
+        fun `no consoles gives an empty list`() {
+            assertTrue(service.consolesPerCompany().isEmpty())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @TempDir
