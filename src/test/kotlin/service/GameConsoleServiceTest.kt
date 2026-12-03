@@ -216,6 +216,135 @@ class GameConsoleServiceTest {
     }
 
     @Nested
+    inner class ConsoleReports {
+
+        private fun countsByConsoleId() = service.gamesPerConsole().map { it.first.consoleId to it.second }
+
+        private fun valuesByConsoleId() = service.libraryValuePerConsole().associate { it.first.consoleId to it.second }
+
+        @Test
+        fun `games per console counts the links of each console`() {
+            addSharedLinks()
+
+            assertEquals(listOf(0 to 1, 1 to 2), countsByConsoleId())
+        }
+
+        @Test
+        fun `games per console includes consoles with no games`() {
+            addSharedLinks()
+            addConsole()
+
+            assertEquals(listOf(0 to 1, 1 to 2, 2 to 0), countsByConsoleId())
+        }
+
+        @Test
+        fun `games per console drops after an unlink`() {
+            addSharedLinks()
+            service.unlink(0, 1)
+
+            assertEquals(listOf(0 to 1, 1 to 1), countsByConsoleId())
+        }
+
+        @Test
+        fun `games per console is empty when there are no consoles`() {
+            assertTrue(service.gamesPerConsole().isEmpty())
+        }
+
+        @Test
+        fun `library value adds up the link prices of each console`() {
+            addSharedLinks()
+
+            val values = valuesByConsoleId()
+            assertEquals(59.99, values.getValue(0), 0.001)
+            assertEquals(89.98, values.getValue(1), 0.001)
+        }
+
+        @Test
+        fun `library value is zero for a console with no games`() {
+            addSharedLinks()
+            addConsole()
+
+            assertEquals(0.0, valuesByConsoleId().getValue(2), 0.001)
+        }
+
+        @Test
+        fun `library value follows a price update`() {
+            addSharedLinks()
+            service.updatePrice(1, 1, 10.0)
+
+            assertEquals(59.99, valuesByConsoleId().getValue(1), 0.001)
+        }
+
+        @Test
+        fun `library value is empty when there are no consoles`() {
+            assertTrue(service.libraryValuePerConsole().isEmpty())
+        }
+    }
+
+    @Nested
+    inner class GamesOnNoConsole {
+
+        @Test
+        fun `lists only unlinked games`() {
+            addSharedLinks()
+            addGame()
+
+            assertEquals(listOf(2), service.gamesOnNoConsole().map { it.gameId })
+        }
+
+        @Test
+        fun `is empty when every game is linked`() {
+            addSharedLinks()
+
+            assertTrue(service.gamesOnNoConsole().isEmpty())
+        }
+
+        @Test
+        fun `includes a game after its links are removed`() {
+            addSharedLinks()
+            service.removeLinksForGame(1)
+
+            assertEquals(listOf(1), service.gamesOnNoConsole().map { it.gameId })
+        }
+
+        @Test
+        fun `is empty when there are no games`() {
+            assertTrue(service.gamesOnNoConsole().isEmpty())
+        }
+    }
+
+    @Nested
+    inner class MostExpensiveLink {
+
+        @Test
+        fun `is the link with the highest price`() {
+            addSharedLinks()
+
+            val link = service.mostExpensiveLink()
+
+            assertEquals(0, link?.gameId)
+            assertEquals(0, link?.consoleId)
+            assertEquals(59.99, link?.price)
+        }
+
+        @Test
+        fun `follows a price update`() {
+            addSharedLinks()
+            service.updatePrice(1, 1, 99.0)
+
+            assertEquals(1, service.mostExpensiveLink()?.gameId)
+        }
+
+        @Test
+        fun `is null when there are no links`() {
+            addGame()
+            addConsole()
+
+            assertNull(service.mostExpensiveLink())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @TempDir

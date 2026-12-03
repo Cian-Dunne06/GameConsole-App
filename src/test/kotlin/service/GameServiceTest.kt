@@ -326,6 +326,100 @@ class GameServiceTest {
     }
 
     @Nested
+    inner class AverageRating {
+
+        @Test
+        fun `average rating of several games`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+
+            assertEquals(82.5, service.averageRating())
+        }
+
+        @Test
+        fun `average rating of one game is its rating`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+
+            assertEquals(90.0, service.averageRating())
+        }
+
+        @Test
+        fun `average rating is null when there are no games`() {
+            assertNull(service.averageRating())
+        }
+    }
+
+    @Nested
+    inner class TopRatedGames {
+
+        @Test
+        fun `top rated returns the game with the highest rating`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+
+            assertEquals(listOf("Zelda"), service.topRatedGames().map { it.title })
+        }
+
+        @Test
+        fun `top rated returns every game in a tie`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+            service.addGame("Mario", null, 90, 2020, "Platformer")
+
+            assertEquals(listOf("Zelda", "Mario"), service.topRatedGames().map { it.title })
+        }
+
+        @Test
+        fun `top rated works when the highest rating is zero`() {
+            service.addGame("Bad", null, 0, 2020, "Action")
+
+            assertEquals(listOf("Bad"), service.topRatedGames().map { it.title })
+        }
+
+        @Test
+        fun `top rated is empty when there are no games`() {
+            assertTrue(service.topRatedGames().isEmpty())
+        }
+    }
+
+    @Nested
+    inner class GamesPerGenre {
+
+        @Test
+        fun `genres are counted and the most common comes first`() {
+            service.addGame("Doom", null, 60, 1993, "Shooter")
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+            service.addGame("NBA", 24, 75, 2022, "Sports")
+
+            assertEquals(
+                listOf("Sports" to 2, "Adventure" to 1, "Shooter" to 1),
+                service.gamesPerGenre(),
+            )
+        }
+
+        @Test
+        fun `genres that differ only by case are counted together`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("Mario", null, 85, 2020, "adventure")
+
+            assertEquals(listOf("Adventure" to 2), service.gamesPerGenre())
+        }
+
+        @Test
+        fun `one game gives one genre with a count of one`() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+
+            assertEquals(listOf("Adventure" to 1), service.gamesPerGenre())
+        }
+
+        @Test
+        fun `no games gives an empty list`() {
+            assertTrue(service.gamesPerGenre().isEmpty())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @TempDir

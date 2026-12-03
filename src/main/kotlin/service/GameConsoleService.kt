@@ -48,6 +48,21 @@ class GameConsoleService(
         links.filter { it.consoleId == consoleId }
             .mapNotNull { gameService.findGameById(it.gameId) }
 
+    fun gamesPerConsole(): List<Pair<Console, Int>> =
+        consoleService.getConsoles().map { console ->
+            console to links.count { it.consoleId == console.consoleId }
+        }
+
+    fun libraryValuePerConsole(): List<Pair<Console, Double>> =
+        consoleService.getConsoles().map { console ->
+            console to links.filter { it.consoleId == console.consoleId }.sumOf { it.price }
+        }
+
+    fun gamesOnNoConsole(): List<Game> =
+        gameService.getGames().filter { game -> links.none { it.gameId == game.gameId } }
+
+    fun mostExpensiveLink(): GameConsole? = links.maxByOrNull { it.price }
+
     fun removeLinksForGame(gameId: Int) {
         links.removeAll { it.gameId == gameId }
     }
