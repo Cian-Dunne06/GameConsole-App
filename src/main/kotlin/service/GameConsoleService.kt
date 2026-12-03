@@ -58,6 +58,11 @@ class GameConsoleService(
             console to links.filter { it.consoleId == console.consoleId }.sumOf { it.price }
         }
 
+    fun gamesOnNoConsole(): List<Game> =
+        gameService.getGames().filter { game -> links.none { it.gameId == game.gameId } }
+
+    fun mostExpensiveLink(): GameConsole? = links.maxByOrNull { it.price }
+
     fun removeLinksForGame(gameId: Int) {
         links.removeAll { it.gameId == gameId }
     }
