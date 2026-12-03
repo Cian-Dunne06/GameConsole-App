@@ -244,6 +244,88 @@ class GameServiceTest {
     }
 
     @Nested
+    inner class FilterGames {
+
+        private fun addSampleGames() {
+            service.addGame("Zelda", null, 90, 2017, "Adventure")
+            service.addGame("FIFA", 23, 75, 2022, "Sports")
+            service.addGame("NBA", 24, 75, 2022, "Sports")
+            service.addGame("Doom", null, 60, 1993, "Shooter")
+        }
+
+        @Test
+        fun `genre filter finds games with that genre`() {
+            addSampleGames()
+
+            assertEquals(listOf("FIFA", "NBA"), service.filterGamesByGenre("Sports").map { it.title })
+        }
+
+        @Test
+        fun `genre filter ignores case and surrounding spaces`() {
+            addSampleGames()
+
+            assertEquals(listOf("Zelda"), service.filterGamesByGenre("  adventure ").map { it.title })
+        }
+
+        @Test
+        fun `genre filter needs the whole genre to match`() {
+            addSampleGames()
+
+            assertTrue(service.filterGamesByGenre("Sport").isEmpty())
+        }
+
+        @Test
+        fun `genre filter with no match returns an empty list`() {
+            addSampleGames()
+
+            assertTrue(service.filterGamesByGenre("Puzzle").isEmpty())
+            assertTrue(service.filterGamesByGenre("").isEmpty())
+        }
+
+        @Test
+        fun `minimum rating includes the boundary`() {
+            addSampleGames()
+
+            assertEquals(listOf("Zelda", "FIFA", "NBA"), service.filterGamesByMinRating(75).map { it.title })
+        }
+
+        @Test
+        fun `minimum rating excludes lower ratings`() {
+            addSampleGames()
+
+            assertEquals(listOf("Zelda"), service.filterGamesByMinRating(76).map { it.title })
+        }
+
+        @Test
+        fun `minimum rating of zero returns every game`() {
+            addSampleGames()
+
+            assertEquals(4, service.filterGamesByMinRating(0).size)
+        }
+
+        @Test
+        fun `year filter finds games from exactly that year`() {
+            addSampleGames()
+
+            assertEquals(listOf("FIFA", "NBA"), service.filterGamesByYear(2022).map { it.title })
+        }
+
+        @Test
+        fun `year filter with no match returns an empty list`() {
+            addSampleGames()
+
+            assertTrue(service.filterGamesByYear(2000).isEmpty())
+        }
+
+        @Test
+        fun `filters on an empty service return empty lists`() {
+            assertTrue(service.filterGamesByGenre("Sports").isEmpty())
+            assertTrue(service.filterGamesByMinRating(0).isEmpty())
+            assertTrue(service.filterGamesByYear(2022).isEmpty())
+        }
+    }
+
+    @Nested
     inner class Persistence {
 
         @TempDir
