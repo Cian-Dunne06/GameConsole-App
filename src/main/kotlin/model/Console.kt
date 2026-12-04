@@ -1,7 +1,5 @@
 package model
 
-import java.time.Year
-
 data class Console(
     val consoleId: Int,
     val name: String,
@@ -14,8 +12,9 @@ data class Console(
         require(consoleId >= 0) { "consoleId must not be negative" }
         require(name.isNotBlank()) { "name must not be blank" }
         require(company.isNotBlank()) { "company must not be blank" }
-        require(releaseYear in 1972..Year.now().value + 1) { "releaseYear must be between 1972 and next year" }
-        require(cost.isFinite() && cost >= 0.0) { "cost must be a finite number, zero or more" }    }
+        require(releaseYear in releaseYearRange()) { "releaseYear must be between $MIN_RELEASE_YEAR and next year" }
+        require(isValidAmount(cost)) { "cost must be a finite number, zero or more" }
+    }
 
     override fun toString(): String =
         """
@@ -23,4 +22,9 @@ data class Console(
         |Company: $company | Released: $releaseYear
         |Cost: ${"%.2f".format(cost)} | Supported: ${if (isSupported) "Yes" else "No"}
         """.trimMargin()
+
+    companion object {
+        const val MIN_RELEASE_YEAR = 1972
+
+        fun releaseYearRange(): IntRange = yearRange(MIN_RELEASE_YEAR)    }
 }
