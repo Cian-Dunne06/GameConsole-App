@@ -4,8 +4,11 @@ import service.GameService
 import service.GameConsoleService
 import utils.readNextInt
 import utils.readNextLine
-import utils.readNextOptionalInt
 import utils.readNextBoolean
+import model.Game
+import utils.readIntInRange
+import utils.readNonBlankLine
+import utils.readOptionalVersion
 
 private data class GameDetails(
     val title: String,
@@ -114,14 +117,18 @@ class GameMenu(
         }
     }
 
-    private fun readGameDetails() =
-        GameDetails(
-            title = readNextLine("Title: ").trim(),
-            version = readNextOptionalInt("Version (leave blank if none): "),
-            rating = readNextInt("Rating (0-100): "),
-            releaseYear = readNextInt("Release year: "),
-            genre = readNextLine("Genre: ").trim(),
+    private fun readGameDetails(): GameDetails {
+        val ratings = Game.RATING_RANGE
+        val years = Game.releaseYearRange()
+
+        return GameDetails(
+            title = readNonBlankLine("Title: "),
+            version = readOptionalVersion("Version (leave blank if none): "),
+            rating = readIntInRange("Rating (${ratings.first}-${ratings.last}): ", ratings),
+            releaseYear = readIntInRange("Release year (${years.first}-${years.last}): ", years),
+            genre = readNonBlankLine("Genre: "),
         )
+    }
 
     private fun addGame() {
         val details = readGameDetails()
