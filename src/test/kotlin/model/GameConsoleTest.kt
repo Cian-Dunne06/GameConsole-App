@@ -5,11 +5,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class GameConsoleTest {
-
     private fun validLink(
         gameId: Int = 1,
         consoleId: Int = 2,
-        price: Double = 59.99
+        price: Double = 59.99,
     ) = GameConsole(gameId, consoleId, price)
 
     @Test
@@ -58,5 +57,4 @@ class GameConsoleTest {
     fun `NaN price is rejected`() {
         assertFailsWith<IllegalArgumentException> { validLink(price = Double.NaN) }
     }
-
 }

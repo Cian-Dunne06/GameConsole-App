@@ -6,14 +6,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class ConsoleTest {
-
     private fun validConsole(
         consoleId: Int = 1,
         name: String = "PlayStation 5",
         company: String = "Sony",
         releaseYear: Int = 2020,
         cost: Double = 499.99,
-        isSupported: Boolean = true
+        isSupported: Boolean = true,
     ) = Console(consoleId, name, company, releaseYear, cost, isSupported)
 
     @Test
@@ -70,11 +69,12 @@ class ConsoleTest {
 
     @Test
     fun `toString shows id, name, company, year, cost and support status on separate lines`() {
-        val expected = listOf(
-            "(1) PlayStation 5",
-            "Company: Sony | Released: 2020",
-            "Cost: 499.99 | Supported: Yes"
-        )
+        val expected =
+            listOf(
+                "(1) PlayStation 5",
+                "Company: Sony | Released: 2020",
+                "Cost: 499.99 | Supported: Yes",
+            )
         assertEquals(expected, validConsole().toString().lines())
     }
 

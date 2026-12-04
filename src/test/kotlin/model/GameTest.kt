@@ -1,23 +1,21 @@
 package model
 
-
+import java.time.Year
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
-import java.time.Year
-import kotlin.test.assertTrue
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class GameTest {
-
     private fun validGame(
         gameId: Int = 1,
         title: String = "Zelda",
         version: Int? = null,
         rating: Int = 97,
         releaseYear: Int = 2017,
-        genre: String = "Adventure"
+        genre: String = "Adventure",
     ) = Game(gameId, title, version, rating, releaseYear, genre)
 
     @Test
@@ -75,11 +73,12 @@ class GameTest {
 
     @Test
     fun `toString shows id, title, rating, genre and release date on separate lines`() {
-        val expected = listOf(
-            "(1) Zelda",
-            "Rating: 97/100 | Genre: Adventure",
-            "Release Year: 2017"
-        )
+        val expected =
+            listOf(
+                "(1) Zelda",
+                "Rating: 97/100 | Genre: Adventure",
+                "Release Year: 2017",
+            )
         assertEquals(expected, validGame().toString().lines())
     }
 

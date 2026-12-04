@@ -15,7 +15,10 @@ internal fun <T> readUntilValid(
     }
 }
 
-fun readIntInRange(prompt: String, range: IntRange): Int =
+fun readIntInRange(
+    prompt: String,
+    range: IntRange,
+): Int =
     readUntilValid(
         { readNextInt(prompt) },
         { it in range },

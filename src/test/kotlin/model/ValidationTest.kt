@@ -1,13 +1,12 @@
 package model
 
+import java.time.Year
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import java.time.Year
-import kotlin.test.assertEquals
 
 class ValidationTest {
-
     @Test
     fun `zero and positive amounts are valid`() {
         assertTrue(isValidAmount(0.0))

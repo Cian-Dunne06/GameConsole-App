@@ -14,7 +14,6 @@ class LinkMenu(
     private val consoleService: ConsoleService,
     private val gameConsoleService: GameConsoleService,
 ) {
-
     fun start() {
         var option: Int
         do {
@@ -156,16 +155,27 @@ class LinkMenu(
         return game to console
     }
 
-    private fun printConsoles(game: Game, consoles: List<Console>) {
+    private fun printConsoles(
+        game: Game,
+        consoles: List<Console>,
+    ) {
         consoles.forEach { printRow(it.consoleId, it.name, findPrice(game.gameId, it.consoleId)) }
     }
 
-    private fun printRow(id: Int, name: String, price: Double?) {
+    private fun printRow(
+        id: Int,
+        name: String,
+        price: Double?,
+    ) {
         println("($id) $name | Price: ${"%.2f".format(price)}")
     }
 
-    private fun findPrice(gameId: Int, consoleId: Int): Double? =
-        gameConsoleService.getLinks()
+    private fun findPrice(
+        gameId: Int,
+        consoleId: Int,
+    ): Double? =
+        gameConsoleService
+            .getLinks()
             .find { it.gameId == gameId && it.consoleId == consoleId }
             ?.price
 }

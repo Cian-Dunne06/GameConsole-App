@@ -1,12 +1,12 @@
 package ui
 
-import service.GameService
+import model.Game
 import service.GameConsoleService
+import service.GameService
+import utils.readIntInRange
+import utils.readNextBoolean
 import utils.readNextInt
 import utils.readNextLine
-import utils.readNextBoolean
-import model.Game
-import utils.readIntInRange
 import utils.readNonBlankLine
 import utils.readOptionalVersion
 
@@ -22,7 +22,6 @@ class GameMenu(
     private val gameService: GameService,
     private val gameConsoleService: GameConsoleService,
 ) {
-
     fun start() {
         var option: Int
         do {
@@ -98,16 +97,29 @@ class GameMenu(
         }
 
         println("Filter by: 1) Genre  2) Minimum rating  3) Release year  0) Cancel")
-        val results = when (readNextInt("==>> ")) {
-            1 -> gameService.filterGamesByGenre(readNextLine("Genre: "))
-            2 -> gameService.filterGamesByMinRating(readNextInt("Minimum rating (0-100): "))
-            3 -> gameService.filterGamesByYear(readNextInt("Release year: "))
-            0 -> return
-            else -> {
-                println("Invalid option")
-                return
+        val results =
+            when (readNextInt("==>> ")) {
+                1 -> {
+                    gameService.filterGamesByGenre(readNextLine("Genre: "))
+                }
+
+                2 -> {
+                    gameService.filterGamesByMinRating(readNextInt("Minimum rating (0-100): "))
+                }
+
+                3 -> {
+                    gameService.filterGamesByYear(readNextInt("Release year: "))
+                }
+
+                0 -> {
+                    return
+                }
+
+                else -> {
+                    println("Invalid option")
+                    return
+                }
             }
-        }
 
         if (results.isEmpty()) {
             println("No games match that filter")
@@ -134,9 +146,14 @@ class GameMenu(
         val details = readGameDetails()
 
         try {
-            val game = gameService.addGame(
-                details.title, details.version, details.rating, details.releaseYear, details.genre
-            )
+            val game =
+                gameService.addGame(
+                    details.title,
+                    details.version,
+                    details.rating,
+                    details.releaseYear,
+                    details.genre,
+                )
             println("Game added:\n$game")
         } catch (e: IllegalArgumentException) {
             println("Game not added: ${e.message}")
@@ -161,9 +178,15 @@ class GameMenu(
         val details = readGameDetails()
 
         try {
-            val updated = gameService.updateGame(
-                id, details.title, details.version, details.rating, details.releaseYear, details.genre
-            )
+            val updated =
+                gameService.updateGame(
+                    id,
+                    details.title,
+                    details.version,
+                    details.rating,
+                    details.releaseYear,
+                    details.genre,
+                )
             println(if (updated) "Game updated" else "Game not found")
         } catch (e: IllegalArgumentException) {
             println("Game not updated: ${e.message}")

@@ -6,7 +6,7 @@ data class Console(
     val company: String,
     val releaseYear: Int,
     val cost: Double,
-    val isSupported: Boolean
+    val isSupported: Boolean,
 ) {
     init {
         require(consoleId >= 0) { "consoleId must not be negative" }
@@ -26,5 +26,6 @@ data class Console(
     companion object {
         const val MIN_RELEASE_YEAR = 1972
 
-        fun releaseYearRange(): IntRange = yearRange(MIN_RELEASE_YEAR)    }
+        fun releaseYearRange(): IntRange = yearRange(MIN_RELEASE_YEAR)
+    }
 }

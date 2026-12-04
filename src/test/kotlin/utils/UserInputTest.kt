@@ -6,7 +6,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class UserInputTest {
-
     @Test
     fun `an empty string means no value`() {
         assertNull(parseOptionalInt(""))

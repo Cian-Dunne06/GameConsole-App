@@ -10,7 +10,6 @@ class MainMenu(
     consoleService: ConsoleService,
     gameConsoleService: GameConsoleService,
 ) {
-
     private val gameMenu = GameMenu(gameService, gameConsoleService)
     private val consoleMenu = ConsoleMenu(consoleService, gameConsoleService)
     private val linkMenu = LinkMenu(gameService, consoleService, gameConsoleService)
