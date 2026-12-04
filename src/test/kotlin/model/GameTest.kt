@@ -6,6 +6,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import java.time.Year
+import kotlin.test.assertTrue
+import kotlin.test.assertFalse
 
 class GameTest {
 
@@ -127,5 +129,12 @@ class GameTest {
     @Test
     fun `toString shows the display title`() {
         assertEquals("(1) Super Mario Galaxy 2", validGame(title = "Super Mario Galaxy", version = 2).toString().lines().first())
+    }
+
+    @Test
+    fun `version rule accepts null and 1 or more only`() {
+        assertTrue(Game.isValidVersion(null))
+        assertTrue(Game.isValidVersion(1))
+        assertFalse(Game.isValidVersion(0))
     }
 }

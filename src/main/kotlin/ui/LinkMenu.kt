@@ -6,8 +6,8 @@ import service.ConsoleService
 import service.GameConsoleService
 import service.GameService
 import utils.readNextBoolean
-import utils.readNextDouble
 import utils.readNextInt
+import utils.readValidAmount
 
 class LinkMenu(
     private val gameService: GameService,
@@ -58,7 +58,7 @@ class LinkMenu(
             return
         }
 
-        val price = readNextDouble("Price: ")
+        val price = readValidAmount("Price: ")
         try {
             val link = gameConsoleService.link(game.gameId, console.consoleId, price)
             println(if (link != null) "Linked" else "Link not added")
@@ -81,7 +81,7 @@ class LinkMenu(
     private fun updatePrice() {
         val (game, console) = chooseLink() ?: return
 
-        val price = readNextDouble("New price: ")
+        val price = readValidAmount("New price: ")
         try {
             val updated = gameConsoleService.updatePrice(game.gameId, console.consoleId, price)
             println(if (updated) "Price updated" else "Link not found")

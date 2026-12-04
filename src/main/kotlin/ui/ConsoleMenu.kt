@@ -7,6 +7,10 @@ import utils.readNextInt
 import utils.readNextLine
 import utils.readNextYesNo
 import utils.readNextBoolean
+import model.Console
+import utils.readIntInRange
+import utils.readNonBlankLine
+import utils.readValidAmount
 
 class ConsoleMenu(
     private val consoleService: ConsoleService,
@@ -49,15 +53,17 @@ class ConsoleMenu(
         return readNextInt("==>> ")
     }
 
-    private fun readConsoleDetails() =
-        ConsoleDetails(
-            name = readNextLine("Name: ").trim(),
-            company = readNextLine("Company: ").trim(),
-            releaseYear = readNextInt("Release year: "),
-            cost = readNextDouble("Cost: "),
+    private fun readConsoleDetails(): ConsoleDetails {
+        val years = Console.releaseYearRange()
+
+        return ConsoleDetails(
+            name = readNonBlankLine("Name: "),
+            company = readNonBlankLine("Company: "),
+            releaseYear = readIntInRange("Release year (${years.first}-${years.last}): ", years),
+            cost = readValidAmount("Cost: "),
             isSupported = readNextYesNo("Still supported? (y/n): "),
         )
-
+    }
     private fun addConsole() {
         val details = readConsoleDetails()
 
