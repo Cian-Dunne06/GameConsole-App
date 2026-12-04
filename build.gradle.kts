@@ -58,3 +58,24 @@ tasks.jar {
             .map { zipTree(it) }
     })
 }
+
+tasks.jacocoTestCoverageVerification {
+    // Coverage gate: the model and service packages must stay at 80% line coverage or better
+    violationRules {
+        rule {
+            element = "PACKAGE"
+            includes = listOf("model", "service")
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.register("qualityCheck") {
+    group = "verification"
+    description = "Runs the tests, ktlint and the coverage gate."
+    dependsOn("ktlintCheck", "test", "jacocoTestCoverageVerification")
+}
