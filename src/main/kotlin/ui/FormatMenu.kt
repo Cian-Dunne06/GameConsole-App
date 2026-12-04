@@ -1,7 +1,7 @@
 package ui
 
-import utils.readNextInt
 import utils.readNextBoolean
+import utils.readNextInt
 
 fun chooseStorageFormat(): Boolean {
     while (true) {
@@ -21,7 +21,6 @@ fun chooseStorageFormat(): Boolean {
             else -> println("Invalid option")
         }
     }
-
 }
 
 fun confirmContinueWithEmptyData(): Boolean {

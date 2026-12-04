@@ -26,8 +26,6 @@ fun readNextDouble(prompt: String = ""): Double {
     }
 }
 
-
-
 fun readNextLine(prompt: String = ""): String {
     print(prompt)
     return readln()

@@ -10,25 +10,30 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class SerializerTest {
-
     @TempDir
     lateinit var dir: File
 
-    private val games = listOf(
-        Game(0, "Zelda", null, 90, 2017, "Adventure"),
-        Game(1, "FIFA", 23, 75, 2022, "Sports"),
-    )
-    private val consoles = listOf(
-        Console(0, "Switch", "Nintendo", 2017, 299.99, true),
-        Console(1, "Wii", "Nintendo", 2006, 249.5, false),
-    )
+    private val games =
+        listOf(
+            Game(0, "Zelda", null, 90, 2017, "Adventure"),
+            Game(1, "FIFA", 23, 75, 2022, "Sports"),
+        )
+    private val consoles =
+        listOf(
+            Console(0, "Switch", "Nintendo", 2017, 299.99, true),
+            Console(1, "Wii", "Nintendo", 2006, 249.5, false),
+        )
     private val links = listOf(GameConsole(0, 0, 59.99), GameConsole(1, 1, 0.0))
 
     private fun json() = JSONSerializer(File(dir, "data.json"))
 
     private fun xml() = XMLSerializer(File(dir, "data.xml"))
 
-    private fun <T> roundTrip(serializer: Serializer, items: List<T>, type: Class<Array<T>>): List<T> {
+    private fun <T> roundTrip(
+        serializer: Serializer,
+        items: List<T>,
+        type: Class<Array<T>>,
+    ): List<T> {
         serializer.write(ArrayList(items))
         return serializer.read(type).toList()
     }

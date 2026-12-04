@@ -2,18 +2,17 @@ package service
 
 import model.Console
 import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.io.TempDir
+import persistence.JSONSerializer
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.io.TempDir
-import persistence.JSONSerializer
-import java.io.File
 
 class ConsoleServiceTest {
-
     private val service = ConsoleService()
 
     private fun addConsole(
@@ -21,12 +20,11 @@ class ConsoleServiceTest {
         company: String = "Sony",
         releaseYear: Int = 2020,
         cost: Double = 499.99,
-        isSupported: Boolean = true
+        isSupported: Boolean = true,
     ) = service.addConsole(name, company, releaseYear, cost, isSupported)
 
     @Nested
     inner class GetConsoles {
-
         @Test
         fun `a new service has no consoles`() {
             assertTrue(service.getConsoles().isEmpty())
@@ -35,7 +33,6 @@ class ConsoleServiceTest {
 
     @Nested
     inner class AddConsole {
-
         @Test
         fun `addConsole stores the console and returns it`() {
             val console = addConsole()
@@ -66,7 +63,6 @@ class ConsoleServiceTest {
 
     @Nested
     inner class FindConsoleById {
-
         @Test
         fun `findConsoleById returns the console with that id`() {
             val ps5 = addConsole()
@@ -89,7 +85,6 @@ class ConsoleServiceTest {
 
     @Nested
     inner class UpdateConsole {
-
         @Test
         fun `updateConsole replaces the values and returns true`() {
             val original = addConsole()
@@ -97,7 +92,7 @@ class ConsoleServiceTest {
             assertTrue(result)
             assertEquals(
                 Console(original.consoleId, "Switch", "Nintendo", 2017, 299.99, false),
-                service.findConsoleById(original.consoleId)
+                service.findConsoleById(original.consoleId),
             )
         }
 
@@ -129,7 +124,6 @@ class ConsoleServiceTest {
 
     @Nested
     inner class DeleteConsole {
-
         @Test
         fun `deleteConsole removes the console and returns true`() {
             val ps5 = addConsole()
@@ -170,7 +164,6 @@ class ConsoleServiceTest {
 
     @Nested
     inner class SearchConsoles {
-
         private fun addSampleConsoles() {
             addConsole(name = "Switch", company = "Nintendo")
             addConsole(name = "Wii", company = "Nintendo")
@@ -235,7 +228,6 @@ class ConsoleServiceTest {
 
     @Nested
     inner class FilterConsoles {
-
         private fun addSampleConsoles() {
             addConsole(name = "Wii", cost = 100.0, isSupported = false)
             addConsole(name = "Switch", cost = 300.0, isSupported = true)
@@ -306,7 +298,6 @@ class ConsoleServiceTest {
 
     @Nested
     inner class AverageCost {
-
         @Test
         fun `average cost of several consoles`() {
             addConsole(name = "Wii", cost = 100.0)
@@ -330,7 +321,6 @@ class ConsoleServiceTest {
 
     @Nested
     inner class ConsolesPerCompany {
-
         @Test
         fun `companies are counted and the most common comes first`() {
             addConsole(name = "Xbox", company = "Microsoft")
@@ -367,7 +357,6 @@ class ConsoleServiceTest {
 
     @Nested
     inner class Persistence {
-
         @TempDir
         lateinit var dir: File
 

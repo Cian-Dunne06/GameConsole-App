@@ -42,7 +42,12 @@ fun saveData(
     }
 }
 
-private fun dataFile(useJson: Boolean, name: String) = File("data", "$name.${if (useJson) "json" else "xml"}")
+private fun dataFile(
+    useJson: Boolean,
+    name: String,
+) = File("data", "$name.${if (useJson) "json" else "xml"}")
 
-private fun serializerFor(useJson: Boolean, file: File): Serializer =
-    if (useJson) JSONSerializer(file) else XMLSerializer(file)
+private fun serializerFor(
+    useJson: Boolean,
+    file: File,
+): Serializer = if (useJson) JSONSerializer(file) else XMLSerializer(file)

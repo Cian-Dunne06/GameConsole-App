@@ -6,7 +6,7 @@ data class Game(
     val version: Int?,
     val rating: Int,
     val releaseYear: Int,
-    val genre: String
+    val genre: String,
 ) {
     init {
         require(gameId >= 0) { "gameId must not be negative" }
@@ -33,6 +33,7 @@ data class Game(
         val RATING_RANGE = 0..100
 
         fun releaseYearRange(): IntRange = yearRange(MIN_RELEASE_YEAR)
+
         fun isValidVersion(version: Int?): Boolean = version == null || version >= MIN_VERSION
     }
 }

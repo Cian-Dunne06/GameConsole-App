@@ -1,19 +1,18 @@
 package service
 
 import org.junit.jupiter.api.Nested
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
-import kotlin.test.assertFalse
 import org.junit.jupiter.api.io.TempDir
 import persistence.JSONSerializer
 import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class GameConsoleServiceTest {
-
     private val gameService = GameService()
     private val consoleService = ConsoleService()
     private val service = GameConsoleService(gameService, consoleService)
@@ -24,7 +23,6 @@ class GameConsoleServiceTest {
 
     @Nested
     inner class Link {
-
         @Test
         fun `linking an existing game and console stores the link`() {
             val game = addGame()
@@ -107,7 +105,6 @@ class GameConsoleServiceTest {
 
     @Nested
     inner class Unlink {
-
         @Test
         fun `unlink removes only the matching link`() {
             val (first, second) = addTwoLinks()
@@ -127,7 +124,6 @@ class GameConsoleServiceTest {
 
     @Nested
     inner class UpdatePrice {
-
         @Test
         fun `update changes only the matching link`() {
             val (_, second) = addTwoLinks()
@@ -156,10 +152,10 @@ class GameConsoleServiceTest {
     }
 
     private fun addSharedLinks() {
-        addGame()     // game 0
-        addGame()     // game 1
-        addConsole()  // console 0
-        addConsole()  // console 1
+        addGame() // game 0
+        addGame() // game 1
+        addConsole() // console 0
+        addConsole() // console 1
         service.link(0, 0, 59.99)
         service.link(0, 1, 49.99)
         service.link(1, 1, 39.99)
@@ -167,7 +163,6 @@ class GameConsoleServiceTest {
 
     @Nested
     inner class Queries {
-
         @Test
         fun `returns only the consoles linked to the game`() {
             addSharedLinks()
@@ -195,7 +190,6 @@ class GameConsoleServiceTest {
 
     @Nested
     inner class RemoveLinks {
-
         @Test
         fun `removing a game's links keeps the others`() {
             addSharedLinks()
@@ -217,7 +211,6 @@ class GameConsoleServiceTest {
 
     @Nested
     inner class ConsoleReports {
-
         private fun countsByConsoleId() = service.gamesPerConsole().map { it.first.consoleId to it.second }
 
         private fun valuesByConsoleId() = service.libraryValuePerConsole().associate { it.first.consoleId to it.second }
@@ -283,7 +276,6 @@ class GameConsoleServiceTest {
 
     @Nested
     inner class GamesOnNoConsole {
-
         @Test
         fun `lists only unlinked games`() {
             addSharedLinks()
@@ -315,7 +307,6 @@ class GameConsoleServiceTest {
 
     @Nested
     inner class MostExpensiveLink {
-
         @Test
         fun `is the link with the highest price`() {
             addSharedLinks()
@@ -346,7 +337,6 @@ class GameConsoleServiceTest {
 
     @Nested
     inner class Persistence {
-
         @TempDir
         lateinit var dir: File
 

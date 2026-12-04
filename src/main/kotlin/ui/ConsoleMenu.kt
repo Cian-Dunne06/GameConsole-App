@@ -1,14 +1,14 @@
 package ui
 
+import model.Console
 import service.ConsoleService
 import service.GameConsoleService
+import utils.readIntInRange
+import utils.readNextBoolean
 import utils.readNextDouble
 import utils.readNextInt
 import utils.readNextLine
 import utils.readNextYesNo
-import utils.readNextBoolean
-import model.Console
-import utils.readIntInRange
 import utils.readNonBlankLine
 import utils.readValidAmount
 
@@ -64,13 +64,19 @@ class ConsoleMenu(
             isSupported = readNextYesNo("Still supported? (y/n): "),
         )
     }
+
     private fun addConsole() {
         val details = readConsoleDetails()
 
         try {
-            val console = consoleService.addConsole(
-                details.name, details.company, details.releaseYear, details.cost, details.isSupported
-            )
+            val console =
+                consoleService.addConsole(
+                    details.name,
+                    details.company,
+                    details.releaseYear,
+                    details.cost,
+                    details.isSupported,
+                )
             println("Console added:\n$console")
         } catch (e: IllegalArgumentException) {
             println("Console not added: ${e.message}")
@@ -116,18 +122,28 @@ class ConsoleMenu(
 
         println("Filter by: 1) Supported status  2) Cost range  0) Cancel")
         try {
-            val results = when (readNextInt("==>> ")) {
-                1 -> consoleService.filterConsolesBySupported(readNextYesNo("Supported consoles? (y/n): "))
-                2 -> consoleService.filterConsolesByCost(
-                    readNextDouble("Minimum cost: "),
-                    readNextDouble("Maximum cost: "),
-                )
-                0 -> return
-                else -> {
-                    println("Invalid option")
-                    return
+            val results =
+                when (readNextInt("==>> ")) {
+                    1 -> {
+                        consoleService.filterConsolesBySupported(readNextYesNo("Supported consoles? (y/n): "))
+                    }
+
+                    2 -> {
+                        consoleService.filterConsolesByCost(
+                            readNextDouble("Minimum cost: "),
+                            readNextDouble("Maximum cost: "),
+                        )
+                    }
+
+                    0 -> {
+                        return
+                    }
+
+                    else -> {
+                        println("Invalid option")
+                        return
+                    }
                 }
-            }
 
             if (results.isEmpty()) {
                 println("No consoles match that filter")
@@ -158,9 +174,15 @@ class ConsoleMenu(
         val details = readConsoleDetails()
 
         try {
-            val updated = consoleService.updateConsole(
-                id, details.name, details.company, details.releaseYear, details.cost, details.isSupported
-            )
+            val updated =
+                consoleService.updateConsole(
+                    id,
+                    details.name,
+                    details.company,
+                    details.releaseYear,
+                    details.cost,
+                    details.isSupported,
+                )
             println(if (updated) "Console updated" else "Console not found")
         } catch (e: IllegalArgumentException) {
             println("Console not updated: ${e.message}")

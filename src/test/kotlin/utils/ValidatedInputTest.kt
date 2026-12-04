@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class ValidatedInputTest {
-
     private fun <T> inputs(vararg values: T): () -> T {
         val iterator = values.iterator()
         return { iterator.next() }
@@ -25,7 +24,11 @@ class ValidatedInputTest {
     fun `it reads only as often as needed`() {
         var reads = 0
 
-        val result = readUntilValid({ reads++; if (reads < 3) -1 else 4 }, { it > 0 }, "bad")
+        val result =
+            readUntilValid({
+                reads++
+                if (reads < 3) -1 else 4
+            }, { it > 0 }, "bad")
 
         assertEquals(4, result)
         assertEquals(3, reads)

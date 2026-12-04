@@ -10,7 +10,6 @@ class ReportMenu(
     private val consoleService: ConsoleService,
     private val gameConsoleService: GameConsoleService,
 ) {
-
     fun start() {
         var option: Int
         do {
@@ -151,7 +150,7 @@ class ReportMenu(
         val console = consoleService.findConsoleById(link.consoleId)
         println(
             "${game?.displayTitle ?: "Unknown game"} on ${console?.name ?: "Unknown console"}: " +
-                    "%.2f".format(link.price),
+                "%.2f".format(link.price),
         )
     }
 }

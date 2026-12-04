@@ -2,20 +2,17 @@ package service
 
 import model.Game
 import org.junit.jupiter.api.Nested
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import org.junit.jupiter.api.io.TempDir
 import persistence.JSONSerializer
 import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class GameServiceTest {
-
     private val service = GameService()
 
     private fun addGame(
@@ -23,12 +20,11 @@ class GameServiceTest {
         version: Int? = null,
         rating: Int = 97,
         releaseYear: Int = 2017,
-        genre: String = "Adventure"
+        genre: String = "Adventure",
     ) = service.addGame(title, version, rating, releaseYear, genre)
 
     @Nested
     inner class GetGames {
-
         @Test
         fun `a new service has no games`() {
             assertTrue(service.getGames().isEmpty())
@@ -37,7 +33,6 @@ class GameServiceTest {
 
     @Nested
     inner class AddGame {
-
         @Test
         fun `addGame stores the game and returns it`() {
             val game = addGame()
@@ -97,17 +92,16 @@ class GameServiceTest {
 
     @Nested
     inner class UpdateGame {
-
         private val newYear = 2023
 
         @Test
         fun `updateGame replaces the values and returns true`() {
             val original = addGame()
-            val result = service.updateGame(original.gameId, "Mario", null,80, newYear, "Platformer")
+            val result = service.updateGame(original.gameId, "Mario", null, 80, newYear, "Platformer")
             assertTrue(result)
             assertEquals(
                 Game(original.gameId, "Mario", null, 80, newYear, "Platformer"),
-                service.findGameById(original.gameId)
+                service.findGameById(original.gameId),
             )
         }
 
@@ -139,7 +133,6 @@ class GameServiceTest {
 
     @Nested
     inner class DeleteGame {
-
         @Test
         fun `deleteGame removes the game and returns true`() {
             val zelda = addGame()
@@ -180,7 +173,6 @@ class GameServiceTest {
 
     @Nested
     inner class SearchGames {
-
         private fun addSampleGames() {
             service.addGame("Zelda", null, 90, 2017, "Adventure")
             service.addGame("FIFA", 23, 75, 2022, "Sports")
@@ -245,7 +237,6 @@ class GameServiceTest {
 
     @Nested
     inner class FilterGames {
-
         private fun addSampleGames() {
             service.addGame("Zelda", null, 90, 2017, "Adventure")
             service.addGame("FIFA", 23, 75, 2022, "Sports")
@@ -327,7 +318,6 @@ class GameServiceTest {
 
     @Nested
     inner class AverageRating {
-
         @Test
         fun `average rating of several games`() {
             service.addGame("Zelda", null, 90, 2017, "Adventure")
@@ -351,7 +341,6 @@ class GameServiceTest {
 
     @Nested
     inner class TopRatedGames {
-
         @Test
         fun `top rated returns the game with the highest rating`() {
             service.addGame("Zelda", null, 90, 2017, "Adventure")
@@ -384,7 +373,6 @@ class GameServiceTest {
 
     @Nested
     inner class GamesPerGenre {
-
         @Test
         fun `genres are counted and the most common comes first`() {
             service.addGame("Doom", null, 60, 1993, "Shooter")
@@ -421,7 +409,6 @@ class GameServiceTest {
 
     @Nested
     inner class Persistence {
-
         @TempDir
         lateinit var dir: File
 
