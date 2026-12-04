@@ -18,6 +18,7 @@ private data class GameDetails(
     val genre: String,
 )
 
+/** Menu for adding, listing, updating, deleting, searching and filtering games. */
 class GameMenu(
     private val gameService: GameService,
     private val gameConsoleService: GameConsoleService,

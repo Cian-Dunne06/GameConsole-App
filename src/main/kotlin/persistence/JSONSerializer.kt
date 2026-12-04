@@ -4,6 +4,7 @@ import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.kotlinModule
 import java.io.File
 
+/** A [Serializer] that stores data as pretty-printed JSON in [file]. */
 class JSONSerializer(
     private val file: File,
 ) : Serializer {
