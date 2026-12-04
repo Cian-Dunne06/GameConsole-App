@@ -5,6 +5,7 @@ import service.GameConsoleService
 import service.GameService
 import utils.readNextInt
 
+/** Menu that prints the reports about games, consoles and links; it does no calculation itself. */
 class ReportMenu(
     private val gameService: GameService,
     private val consoleService: ConsoleService,

@@ -3,6 +3,7 @@ package ui
 import utils.readNextBoolean
 import utils.readNextInt
 
+/** Asks whether to store data as JSON or XML; `true` means JSON. */
 fun chooseStorageFormat(): Boolean {
     while (true) {
         println(
@@ -23,6 +24,7 @@ fun chooseStorageFormat(): Boolean {
     }
 }
 
+/** Tells the user some data could not be loaded and asks whether to continue; saving would overwrite those files. */
 fun confirmContinueWithEmptyData(): Boolean {
     println("Some data could not be loaded.")
     println("If you continue, saving on exit will overwrite the files in the data folder.")

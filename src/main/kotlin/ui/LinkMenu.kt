@@ -9,6 +9,7 @@ import utils.readNextBoolean
 import utils.readNextInt
 import utils.readValidAmount
 
+/** Menu for linking games to consoles, changing prices and viewing each side of a link. */
 class LinkMenu(
     private val gameService: GameService,
     private val consoleService: ConsoleService,

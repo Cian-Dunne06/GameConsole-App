@@ -12,6 +12,7 @@ import utils.readNextYesNo
 import utils.readNonBlankLine
 import utils.readValidAmount
 
+/** Menu for adding, listing, updating, deleting, searching and filtering consoles. */
 class ConsoleMenu(
     private val consoleService: ConsoleService,
     private val gameConsoleService: GameConsoleService,
