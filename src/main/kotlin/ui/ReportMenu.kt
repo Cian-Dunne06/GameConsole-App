@@ -27,7 +27,7 @@ class ReportMenu(
                 9 -> gamesOnNoConsole()
                 10 -> mostExpensiveLink()
                 0 -> println("Returning to main menu")
-                else -> println("Invalid option")
+                else -> println(failure("Invalid option"))
             }
         } while (option != 0)
     }
@@ -36,7 +36,7 @@ class ReportMenu(
         println(
             """
             |------------------------------
-            ||          Reports           |
+            ||          ${title("Reports")}           |
             |------------------------------
             ||  1) Totals                 |
             ||  2) Average game rating    |
@@ -57,6 +57,7 @@ class ReportMenu(
     }
 
     private fun totals() {
+        println(heading("Totals"))
         println("Games: ${gameService.getGames().size}")
         println("Consoles: ${consoleService.getConsoles().size}")
         println("Links: ${gameConsoleService.getLinks().size}")
@@ -67,7 +68,8 @@ class ReportMenu(
         if (average == null) {
             println("No games stored")
         } else {
-            println("Average rating: ${"%.1f".format(average)}/100")
+            println(heading("Average rating"))
+            println("${"%.1f".format(average)}/100")
         }
     }
 
@@ -76,7 +78,7 @@ class ReportMenu(
         if (games.isEmpty()) {
             println("No games stored")
         } else {
-            println("Top rated (${games.first().rating}/100):")
+            println(heading("Top rated (${games.first().rating}/100)"))
             games.forEach { println(it.displayTitle) }
         }
     }
@@ -86,6 +88,7 @@ class ReportMenu(
         if (genres.isEmpty()) {
             println("No games stored")
         } else {
+            println(heading("Games per genre"))
             genres.forEach { (genre, count) -> println("$genre: $count") }
         }
     }
@@ -95,7 +98,8 @@ class ReportMenu(
         if (average == null) {
             println("No consoles stored")
         } else {
-            println("Average cost: ${"%.2f".format(average)}")
+            println(heading("Average cost"))
+            println("%.2f".format(average))
         }
     }
 
@@ -104,6 +108,7 @@ class ReportMenu(
         if (companies.isEmpty()) {
             println("No consoles stored")
         } else {
+            println(heading("Consoles per company"))
             companies.forEach { (company, count) -> println("$company: $count") }
         }
     }
@@ -113,6 +118,7 @@ class ReportMenu(
         if (counts.isEmpty()) {
             println("No consoles stored")
         } else {
+            println(heading("Games per console"))
             counts.forEach { (console, count) -> println("${console.name}: $count") }
         }
     }
@@ -122,6 +128,7 @@ class ReportMenu(
         if (values.isEmpty()) {
             println("No consoles stored")
         } else {
+            println(heading("Value per console"))
             values.forEach { (console, value) -> println("${console.name}: ${"%.2f".format(value)}") }
         }
     }
@@ -136,6 +143,7 @@ class ReportMenu(
         if (games.isEmpty()) {
             println("Every game is linked to a console")
         } else {
+            println(heading("Games on no console"))
             games.forEach { println(it.displayTitle) }
         }
     }
@@ -149,6 +157,7 @@ class ReportMenu(
 
         val game = gameService.findGameById(link.gameId)
         val console = consoleService.findConsoleById(link.consoleId)
+        println(heading("Most expensive link"))
         println(
             "${game?.displayTitle ?: "Unknown game"} on ${console?.name ?: "Unknown console"}: " +
                 "%.2f".format(link.price),
