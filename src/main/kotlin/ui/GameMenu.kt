@@ -35,7 +35,7 @@ class GameMenu(
                 5 -> searchGames()
                 6 -> filterGames()
                 0 -> println("Returning to main menu")
-                else -> println("Invalid option")
+                else -> println(failure("Invalid option"))
             }
         } while (option != 0)
     }
@@ -44,7 +44,7 @@ class GameMenu(
         println(
             """
             |------------------------------
-            ||        Game Library        |
+            ||        ${title("Game Library")}        |
             |------------------------------
             ||  1) Add a game             |
             ||  2) List games             |
@@ -78,7 +78,7 @@ class GameMenu(
 
         val text = readNextLine("Search by title: ").trim()
         if (text.isEmpty()) {
-            println("Nothing entered")
+            println(failure("Nothing entered"))
             return
         }
 
@@ -117,7 +117,7 @@ class GameMenu(
                 }
 
                 else -> {
-                    println("Invalid option")
+                    println(failure("Invalid option"))
                     return
                 }
             }
@@ -155,9 +155,9 @@ class GameMenu(
                     details.releaseYear,
                     details.genre,
                 )
-            println("Game added:\n$game")
+            println(success("Game added:") + "\n$game")
         } catch (e: IllegalArgumentException) {
-            println("Game not added: ${e.message}")
+            println(failure("Game not added: ${e.message}"))
         }
     }
 
@@ -171,7 +171,7 @@ class GameMenu(
         val id = readNextInt("ID of the game to update: ")
         val existing = gameService.findGameById(id)
         if (existing == null) {
-            println("No game with ID $id")
+            println(failure("No game with ID $id"))
             return
         }
 
@@ -188,9 +188,9 @@ class GameMenu(
                     details.releaseYear,
                     details.genre,
                 )
-            println(if (updated) "Game updated" else "Game not found")
+            println(if (updated) success("Game updated") else failure("Game not found"))
         } catch (e: IllegalArgumentException) {
-            println("Game not updated: ${e.message}")
+            println(failure("Game not updated: ${e.message}"))
         }
     }
 
@@ -204,16 +204,16 @@ class GameMenu(
         val id = readNextInt("ID of the game to delete: ")
         val game = gameService.findGameById(id)
         if (game == null) {
-            println("No game with ID $id")
+            println(failure("No game with ID $id"))
             return
         }
 
         if (readNextBoolean("Delete '${game.displayTitle}'? (y/n): ")) {
             if (gameService.deleteGame(id)) {
                 gameConsoleService.removeLinksForGame(id)
-                println("Game deleted")
+                println(success("Game deleted"))
             } else {
-                println("Game not found")
+                println(failure("Game not found"))
             }
         } else {
             println("Delete cancelled")

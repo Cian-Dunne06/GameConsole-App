@@ -29,7 +29,7 @@ class ConsoleMenu(
                 5 -> searchConsoles()
                 6 -> filterConsoles()
                 0 -> println("Returning to main menu")
-                else -> println("Invalid option")
+                else -> println(failure("Invalid option"))
             }
         } while (option != 0)
     }
@@ -38,7 +38,7 @@ class ConsoleMenu(
         println(
             """
             |------------------------------
-            ||       Console Library      |
+            ||       ${title("Console Library")}      |
             |------------------------------
             ||  1) Add a console          |
             ||  2) List consoles          |
@@ -78,9 +78,9 @@ class ConsoleMenu(
                     details.cost,
                     details.isSupported,
                 )
-            println("Console added:\n$console")
+            println(success("Console added:") + "\n$console")
         } catch (e: IllegalArgumentException) {
-            println("Console not added: ${e.message}")
+            println(failure("Console not added: ${e.message}"))
         }
     }
 
@@ -102,7 +102,7 @@ class ConsoleMenu(
 
         val text = readNextLine("Search by company: ").trim()
         if (text.isEmpty()) {
-            println("Nothing entered")
+            println(failure("Nothing entered"))
             return
         }
 
@@ -141,7 +141,7 @@ class ConsoleMenu(
                     }
 
                     else -> {
-                        println("Invalid option")
+                        println(failure("Invalid option"))
                         return
                     }
                 }
@@ -153,7 +153,7 @@ class ConsoleMenu(
                 println("${results.size} console(s) found")
             }
         } catch (e: IllegalArgumentException) {
-            println("Filter not applied: ${e.message}")
+            println(failure("Filter not applied: ${e.message}"))
         }
     }
 
@@ -167,7 +167,7 @@ class ConsoleMenu(
         val id = readNextInt("ID of the console to update: ")
         val existing = consoleService.findConsoleById(id)
         if (existing == null) {
-            println("No console with ID $id")
+            println(failure("No console with ID $id"))
             return
         }
 
@@ -184,9 +184,9 @@ class ConsoleMenu(
                     details.cost,
                     details.isSupported,
                 )
-            println(if (updated) "Console updated" else "Console not found")
+            println(if (updated) success("Console updated") else failure("Console not found"))
         } catch (e: IllegalArgumentException) {
-            println("Console not updated: ${e.message}")
+            println(failure("Console not updated: ${e.message}"))
         }
     }
 
@@ -200,16 +200,16 @@ class ConsoleMenu(
         val id = readNextInt("ID of the console to delete: ")
         val console = consoleService.findConsoleById(id)
         if (console == null) {
-            println("No console with ID $id")
+            println(failure("No console with ID $id"))
             return
         }
 
         if (readNextBoolean("Delete '${console.name}'? (y/n): ")) {
             if (consoleService.deleteConsole(id)) {
                 gameConsoleService.removeLinksForConsole(id)
-                println("Console deleted")
+                println(success("Console deleted"))
             } else {
-                println("Console not found")
+                println(failure("Console not found"))
             }
         } else {
             println("Delete cancelled")
