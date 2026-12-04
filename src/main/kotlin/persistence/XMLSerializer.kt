@@ -4,6 +4,7 @@ import tools.jackson.dataformat.xml.XmlMapper
 import tools.jackson.module.kotlin.kotlinModule
 import java.io.File
 
+/** A [Serializer] that stores data as pretty-printed XML in [file]. */
 class XMLSerializer(
     private val file: File,
 ) : Serializer {

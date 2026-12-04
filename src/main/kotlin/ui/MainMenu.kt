@@ -5,6 +5,7 @@ import service.GameConsoleService
 import service.GameService
 import utils.readNextInt
 
+/** The top-level menu: games, consoles, links and reports. */
 class MainMenu(
     gameService: GameService,
     consoleService: ConsoleService,

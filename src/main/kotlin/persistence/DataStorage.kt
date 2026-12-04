@@ -5,6 +5,13 @@ import service.GameConsoleService
 import service.GameService
 import java.io.File
 
+/**
+ * Loads games, consoles and links from the `data` folder, in JSON or XML.
+ *
+ * A missing file is skipped, so a first run starts empty.
+ *
+ * @return `true` if everything loaded, `false` if a file could not be read or held invalid data.
+ */
 fun loadData(
     useJson: Boolean,
     gameService: GameService,
@@ -26,6 +33,7 @@ fun loadData(
     }
 }
 
+/** Saves games, consoles and links to the `data` folder, in JSON or XML, creating the folder if needed. */
 fun saveData(
     useJson: Boolean,
     gameService: GameService,
