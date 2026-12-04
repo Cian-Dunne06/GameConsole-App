@@ -25,8 +25,8 @@ class MainMenu(
                 2 -> consoleMenu.start()
                 3 -> linkMenu.start()
                 4 -> reportMenu.start()
-                0 -> println("Exiting App")
-                else -> println("Invalid option")
+                0 -> println(success("Exiting App"))
+                else -> println(failure("Invalid option"))
             }
         } while (option != 0)
     }
@@ -35,7 +35,7 @@ class MainMenu(
         println(
             """
             |------------------------------
-            ||      Game Console App      |
+            ||      ${title("Game Console App")}      |
             |------------------------------
             ||  1) Games                  |
             ||  2) Consoles               |
