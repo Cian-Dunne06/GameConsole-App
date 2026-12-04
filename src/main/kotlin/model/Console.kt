@@ -13,7 +13,6 @@ package model
  * @property isSupported `true` if the manufacturer still supports the console with updates or new games.
  * @throws IllegalArgumentException if any value breaks its rule.
  */
-
 data class Console(
     val consoleId: Int,
     val name: String,
@@ -26,7 +25,7 @@ data class Console(
         require(consoleId >= 0) { "consoleId must not be negative" }
         require(name.isNotBlank()) { "name must not be blank" }
         require(company.isNotBlank()) { "company must not be blank" }
-        require(releaseYear in releaseYearRange()) { "releaseYear must be between $MIN_RELEASE_YEAR (year of first game console) and next year" }
+        require(releaseYear in releaseYearRange()) { "releaseYear must be between $MIN_RELEASE_YEAR and next year" }
         require(isValidAmount(cost)) { "cost must be a finite number, zero or more" }
     }
 
@@ -39,7 +38,7 @@ data class Console(
 
     /** Limits shared by the model and the menus, so each is defined once. */
     companion object {
-        /** Earliest accepted release year. */
+        /** Earliest accepted release year: the year of the first home games console. */
         const val MIN_RELEASE_YEAR = 1972
 
         /** Accepted release years, up to next year so announced consoles can be stored. */

@@ -11,7 +11,6 @@ package model
  * @property price what the game costs on this console; zero or more, never infinite or NaN.
  * @throws IllegalArgumentException if any value breaks its rule.
  */
-
 data class GameConsole(
     val gameId: Int,
     val consoleId: Int,

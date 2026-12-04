@@ -13,7 +13,6 @@ package model
  * @property genre the game's genre; not blank.
  * @throws IllegalArgumentException if any value breaks its rule.
  */
-
 data class Game(
     val gameId: Int,
     val title: String,
@@ -28,11 +27,10 @@ data class Game(
         require(isValidVersion(version)) { "version must be at least $MIN_VERSION when given" }
         require(rating in RATING_RANGE) { "rating must be between ${RATING_RANGE.first} and ${RATING_RANGE.last}" }
         require(genre.isNotBlank()) { "genre must not be blank" }
-        require(releaseYear in releaseYearRange()) { "releaseYear must be between $MIN_RELEASE_YEAR (year of first video game) and next year" }
+        require(releaseYear in releaseYearRange()) { "releaseYear must be between $MIN_RELEASE_YEAR and next year" }
     }
 
     /** The title with the version number appended, or just the title when there is no version. */
-
     val displayTitle: String
         get() = if (version == null) title else "$title $version"
 
@@ -48,7 +46,7 @@ data class Game(
         /** Lowest allowed version number. */
         const val MIN_VERSION = 1
 
-        /** Earliest accepted release year. */
+        /** Earliest accepted release year: the year of the first video game. */
         const val MIN_RELEASE_YEAR = 1958
 
         /** Allowed ratings, both ends included. */
