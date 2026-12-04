@@ -11,7 +11,7 @@ data class Game(
     init {
         require(gameId >= 0) { "gameId must not be negative" }
         require(title.isNotBlank()) { "title must not be blank" }
-        require(version == null || version >= MIN_VERSION) { "version must be at least $MIN_VERSION when given" }
+        require(isValidVersion(version)) { "version must be at least $MIN_VERSION when given" }
         require(rating in RATING_RANGE) { "rating must be between ${RATING_RANGE.first} and ${RATING_RANGE.last}" }
         require(genre.isNotBlank()) { "genre must not be blank" }
         require(releaseYear in releaseYearRange()) { "releaseYear must be between $MIN_RELEASE_YEAR and next year" }
@@ -32,5 +32,7 @@ data class Game(
         const val MIN_RELEASE_YEAR = 1958
         val RATING_RANGE = 0..100
 
-        fun releaseYearRange(): IntRange = yearRange(MIN_RELEASE_YEAR)    }
+        fun releaseYearRange(): IntRange = yearRange(MIN_RELEASE_YEAR)
+        fun isValidVersion(version: Int?): Boolean = version == null || version >= MIN_VERSION
+    }
 }
