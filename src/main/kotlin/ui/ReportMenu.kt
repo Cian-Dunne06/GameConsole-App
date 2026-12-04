@@ -160,7 +160,7 @@ class ReportMenu(
         println(heading("Most expensive link"))
         println(
             "${game?.displayTitle ?: "Unknown game"} on ${console?.name ?: "Unknown console"}: " +
-                    "%.2f".format(link.price),
+                "%.2f".format(link.price),
         )
     }
 }
