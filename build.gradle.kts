@@ -1,5 +1,6 @@
 plugins {
     kotlin("jvm") version "2.4.20"
+    id("org.jetbrains.dokka") version "2.2.0"
     id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
     jacoco
     application
