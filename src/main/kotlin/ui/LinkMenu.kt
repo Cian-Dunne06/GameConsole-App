@@ -26,7 +26,7 @@ class LinkMenu(
                 4 -> listConsolesForGame()
                 5 -> listGamesForConsole()
                 0 -> println("Returning to main menu")
-                else -> println("Invalid option")
+                else -> println(failure("Invalid option"))
             }
         } while (option != 0)
     }
@@ -35,7 +35,7 @@ class LinkMenu(
         println(
             """
             |------------------------------
-            ||     Game Console Links     |
+            ||     ${title("Game Console Links")}     |
             |------------------------------
             ||  1) Link game to console   |
             ||  2) Unlink                 |
@@ -54,16 +54,16 @@ class LinkMenu(
         val game = chooseGame() ?: return
         val console = chooseConsole() ?: return
         if (findPrice(game.gameId, console.consoleId) != null) {
-            println("Those are already linked")
+            println(failure("Those are already linked"))
             return
         }
 
         val price = readValidAmount("Price: ")
         try {
             val link = gameConsoleService.link(game.gameId, console.consoleId, price)
-            println(if (link != null) "Linked" else "Link not added")
+            println(if (link != null) success("Linked") else failure("Link not added"))
         } catch (e: IllegalArgumentException) {
-            println("Link not added: ${e.message}")
+            println(failure("Link not added: ${e.message}"))
         }
     }
 
@@ -72,7 +72,7 @@ class LinkMenu(
 
         if (readNextBoolean("Unlink '${game.displayTitle}' from '${console.name}'? (y/n): ")) {
             val removed = gameConsoleService.unlink(game.gameId, console.consoleId)
-            println(if (removed) "Unlinked" else "Link not found")
+            println(if (removed) success("Unlinked") else failure("Link not found"))
         } else {
             println("Unlink cancelled")
         }
@@ -84,9 +84,9 @@ class LinkMenu(
         val price = readValidAmount("New price: ")
         try {
             val updated = gameConsoleService.updatePrice(game.gameId, console.consoleId, price)
-            println(if (updated) "Price updated" else "Link not found")
+            println(if (updated) success("Price updated") else failure("Link not found"))
         } catch (e: IllegalArgumentException) {
-            println("Price not updated: ${e.message}")
+            println(failure("Price not updated: ${e.message}"))
         }
     }
 
@@ -120,7 +120,7 @@ class LinkMenu(
         games.forEach { println("(${it.gameId}) ${it.displayTitle}") }
         val id = readNextInt("Game ID: ")
         val game = gameService.findGameById(id)
-        if (game == null) println("No game with ID $id")
+        if (game == null) println(failure("No game with ID $id"))
         return game
     }
 
@@ -134,7 +134,7 @@ class LinkMenu(
         consoles.forEach { println("(${it.consoleId}) ${it.name}") }
         val id = readNextInt("Console ID: ")
         val console = consoleService.findConsoleById(id)
-        if (console == null) println("No console with ID $id")
+        if (console == null) println(failure("No console with ID $id"))
         return console
     }
 
@@ -150,7 +150,7 @@ class LinkMenu(
         val id = readNextInt("Console ID: ")
         val console = consoles.find { it.consoleId == id }
         if (console == null) {
-            println("${game.displayTitle} is not linked to a console with ID $id")
+            println(failure("${game.displayTitle} is not linked to a console with ID $id"))
             return null
         }
         return game to console
