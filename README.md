@@ -164,3 +164,31 @@ Run everything with:
 ```powershell
 ./gradlew qualityCheck
 ```
+
+## AI use
+- Model: Sonnet 5.5
+  
+I used Claude as a pair-programming assistant in a chat, with a handover file (`CONTEXT.md`) carrying the project
+context between sessions. It could not see my repository, run my code or touch my IDE. It worked from the files and
+error messages I pasted, so everything it wrote was untested until I ran it.
+
+**How we worked:** one small step at a time. For each feature I created the issue and branch myself, Claude proposed
+the design and wrote the code and tests, and I pasted it in, built it, ran the tests, committed and opened the PR.
+
+**What Claude contributed**
+- Drafts of the services, models, menus and tests, following the lab patterns
+- Test cases for boundaries and failures, and "break it on purpose" checks to confirm the tests can fail
+- KDoc comments, Gradle and GitHub Actions configuration, PR descriptions and release notes
+- Time estimates and diagnosis when a build or test failed
+
+**What I contributed**
+- The domain, the decisions and the scope: which features, which reports, which filters, JSON and XML both
+- Running and verifying everything: the tests, the manual testing of every menu, and the CI runs
+- Pushing back where the suggestion was wrong for this project. I rejected a `DataStore` class because the lab has
+  nothing like it, kept `Main.kt` thin and all user interaction in `ui`, found that a failed load followed by an exit
+  would lose data (which led to the "continue anyway?" prompt), dropped a `copy()` test, scrapped a colour box-builder
+  for plain coloured text, and set the coverage gate at the lecturer's 80%
+- Asking my lecturer about coverage and the project design
+
+**How I checked the code:** I ran every command and test myself, did the breaking-it-on-purpose checks, tried the
+coverage gate failing, tested the app by hand, and I can explain each class and decision in the video.
