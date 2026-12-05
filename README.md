@@ -72,3 +72,95 @@ NO_COLOR=1 ./gradlew run --console=plain    # macOS or Linux
 ![Main menu](docs/screenshots/menu.png)
 ![A report](docs/screenshots/report.png)
 ![Error messages](docs/screenshots/error.png)
+
+## Project structure
+
+```
+src/main/kotlin
+├── Main.kt          wiring only: choose storage, load, start the menu, save
+├── model            Game, Console, GameConsole and the shared validation rules
+├── service          GameService, ConsoleService, GameConsoleService: all the logic
+├── persistence      Serializer, JSONSerializer, XMLSerializer, loading and saving
+├── ui               the menus, the storage prompt and the colour helpers
+└── utils            keyboard input and validated input helpers
+src/test/kotlin      tests mirroring the packages above
+```
+
+| Package | Responsibility |
+|---|---|
+| `model` | The data and the rules for what is valid. An invalid object cannot be created. |
+| `service` | Add, find, update, delete, search, filters and reports. No printing or keyboard input. |
+| `persistence` | Saves and loads the data as JSON or XML. |
+| `ui` | Everything the user sees or types. No business rules. |
+| `utils` | Reading and re-asking for input. |
+
+The dependencies run one way: `ui` uses `service`, `service` uses
+`model`, and `model` knows nothing about the others.
+
+## Design decisions
+
+- **The link is its own entity.** `GameConsole` stores a game id, a console id and a price. The price depends on both
+  the game and the console, so it belongs to neither alone. It stores ids and not objects, so a lookup always returns the
+  current game or console.
+- **Invalid data cannot exist.** Every rule is checked in the model's `init`, so a bad object cannot be created by the
+  menus, the tests or a hand-edited file. The menus use the same limits to ask again sooner, so each limit is defined
+  once, in the model.
+- **Immutable data.** The models are data classes with `val` properties. An update replaces the stored object with a new
+  one, and the new object is validated like any other.
+- **Expected failures return, bad values throw.** A service returns `null` or `false` for "not found" and "already
+  linked", and throws `IllegalArgumentException` for a value that breaks a rule. The menus print the message.
+- **Thin menus and a thin `Main.kt`.** The logic is in the services so it can be unit tested without the keyboard. All
+  prompts live in `ui`.
+- **Per-field re-prompting.** One shared loop, `readUntilValid`, re-asks for the invalid field only. It takes the reader as
+  a parameter, so it is tested with fake input.
+- **Storage that cannot silently destroy data.** `load` reads the file before it clears the current data, so a bad file
+  changes nothing. If a file cannot be loaded, the app asks before continuing, because saving on exit would overwrite it.
+  Each format has its own files, so JSON and XML data are separate.
+- **Deleting cleans up links.** Deleting a game or console also removes its links. The menus call this, so it relies on
+  the caller; the services do not depend on each other for it.
+- **Prices are `Double`.** This matches the console cost and keeps the code simple. For real money, `BigDecimal` would
+  avoid rounding errors, so the tests compare totals with a small tolerance.
+- **Similar code is kept where merging would be harder to read.** The game and console services and menus have the same
+  shape on purpose. Shared logic is extracted only where a rule would otherwise be written twice, such as `readInto`,
+  `readUntilValid` and the model limits.
+- **Colour without a library.** ANSI codes are plain text that the terminal draws as colour. They live in `ui`, so
+  `toString()` and the model tests are unchanged, and `NO_COLOR` turns them off.
+
+## Gradle tasks
+
+| Task | What it does |
+|---|---|
+| `./gradlew run --console=plain` | Starts the app |
+| `./gradlew jar` | Builds the fat jar in `build/libs`, including all dependencies |
+| `./gradlew test` | Runs the unit tests, then generates the JaCoCo report |
+| `./gradlew ktlintCheck` | Checks the code style |
+| `./gradlew ktlintFormat` | Fixes the style problems it can fix automatically |
+| `./gradlew jacocoTestReport` | HTML coverage report in `build/reports/jacoco/test/html` |
+| `./gradlew jacocoTestCoverageVerification` | Fails if `model` or `service` is below 80% line coverage |
+| `./gradlew dokkaGenerate` | Builds the documentation site from the KDoc comments in `build/dokka/html` |
+| `./gradlew qualityCheck` | **My own task:** runs ktlint, the tests and the coverage gate together |
+| `./gradlew build` | Compiles, runs the checks and builds the jar |
+
+`qualityCheck` and the coverage gate go beyond the lab tasks. The same task runs in GitHub Actions, so a local pass and a
+CI pass mean the same thing.
+
+## Testing and coverage
+
+- **`model` and `service`** hold the logic, and their tests cover boundaries on both sides of every limit, invalid
+  values, empty data, ties and the failure cases. Several tests were checked by breaking the code on purpose to confirm
+  they fail.
+- **Persistence tests** save and reload every entity in both formats, including empty lists and the nullable `version`,
+  and check that invalid data in a file is rejected and that existing data is kept.
+- **Input and colour tests** cover the parsing rules and the re-ask loop with fake input.
+- **The `ui` menus are tested by hand.** They only print and read input, and the logic they call is tested. I checked
+  every menu option, including invalid input and empty data, and checked the colours in the IDE, in the terminal and
+  from the jar.
+- **Coverage:** `model` and `service` are at about 100% line coverage. The overall figure is lower (42%), because the untested `ui` package makes up a large share of the lines.
+- **The coverage gate** fails the build if `model` or `service` drops below 80% line coverage, and I showed it working by
+  adding untested code on purpose: coverage fell to 71% and the build failed.
+
+Run everything with:
+
+```powershell
+./gradlew qualityCheck
+```
