@@ -192,3 +192,58 @@ the design and wrote the code and tests, and I pasted it in, built it, ran the t
 
 **How I checked the code:** I ran every command and test myself, did the breaking-it-on-purpose checks, tried the
 coverage gate failing, tested the app by hand, and I can explain each class and decision in the video.
+
+## GitHub workflow
+
+Every feature followed the same steps:
+
+1. An **issue** with a task list
+2. A **branch** created from the issue
+3. Small commits with short messages
+4. A **pull request** with `Closes #N`, a description of the changes, design notes, known limitations and testing
+5. The **CI check** passing on the pull request
+6. A **merge commit**, then the branch deleted
+7. A **tagged release** with notes for each iteration
+
+The initial project setup (JDK and Gradle configuration) was committed straight to `main` before the workflow was in
+place. Everything after it went through an issue, branch and pull request.
+
+### Releases
+
+| Release | What it added |
+|---|---|
+| v1.0 Game and Console entities | Game and Console models, services, menus and tests |
+| V2.0 - Game and console linking | The `GameConsole` link with a price, link queries in both directions, link clean-up on delete |
+| V3.0 - JSON and XML persistence | Saving and loading in either format, with a safe response to a file that cannot be loaded |
+| V4.0 - Search and filtering | Game and console search, and filters on both |
+| V5.0 - Reports | Ten reports in their own menu |
+| V6.0 - Gradle tasks, quality gate and CI | Per-field re-prompting, the Gradle lab tasks, KDoc, the coverage gate, `qualityCheck` and GitHub Actions |
+| V7.0 - Console colour | Coloured output with a `NO_COLOR` switch |
+
+### Continuous integration
+
+The workflow in `.github/workflows/build-test-report.yml` runs on every push and pull request to `main`, and can be run
+by hand from the Actions tab. It sets up JDK 25, runs `./gradlew qualityCheck` (ktlint, the tests and the coverage
+gate), builds the jar and generates the documentation site. It then uploads four artifacts, which can be downloaded from
+the run's summary page:
+
+| Artifact | Contents |
+|---|---|
+| Test report | The JUnit results |
+| Code Coverage report | The JaCoCo HTML report |
+| Jar with Dependencies | The runnable fat jar |
+| KDoc Documentation Site | The Dokka site |
+
+The test and coverage reports are uploaded even when the quality check fails, so a failing run still has its evidence.
+
+## Known limitations
+
+- **Formats are separate.** JSON and XML data are kept in different files, so data saved in one is not visible when the other is chosen.
+- **Saving happens on a normal exit only.** Closing the window or a crash loses the changes from that session.
+- **Failed loads.** If a file cannot be loaded, the app asks before continuing. If it loads some files and fails on another, answering yes overwrites the failed file with whatever is in memory.
+- **Ids can be reused after a restart** if the newest item was deleted first. That is safe here because its links are removed with it.
+- **Update asks for every field again**, with no "keep the current value" option.
+- **Search and filters are simple.** Console search matches the company only, and filters cannot be combined.
+- **Money is a `Double`**, which can show tiny rounding differences; `BigDecimal` would be exact.
+- **The menus have no automated tests.** They were tested by hand.
+- **Terminals without ANSI support** show colour codes as text; set `NO_COLOR` for plain output.
